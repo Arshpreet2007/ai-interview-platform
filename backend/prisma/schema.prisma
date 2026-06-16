@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  password         String
+  name             String
+  failedAttempts   Int       @default(0)
+  lockedUntil      DateTime?
+  twoFactorSecret  String?
+  twoFactorEnabled Boolean   @default(false)
+  role             String    @default("user")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  sessions         InterviewSession[]
+  backupCodes      BackupCode[]
+  resumes          Resume[]
+  uploadLogs       ResumeUploadLog[]
+}
+
+model InterviewSession {
+  id         String     @id @default(uuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id])
+  category   String
+  difficulty String
+  status     String     @default("active")
+  score      Int?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  questions  Question[]
+}
+
+model Question {
+  id          String           @id @default(uuid())
+  sessionId   String
+  session     InterviewSession @relation(fields: [sessionId], references: [id])
+  question    String
+  idealAnswer String
+  answer      String?
+  feedback    String?
+  score       Int?
+  order       Int
+  createdAt   DateTime         @default(now())
+}
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  icon      String?
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  type        String
+  title       String
+  description String
+  userId      String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type])
+}
+model Resume {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  storedName   String
+  originalName String
+  fileSize     Int
+  pages        Int
+  characters   Int
+  isActive     Boolean  @default(true)
+  parsedSkills String[]
+  parsedRole   String?
+  parsedLevel  String?
+  parsedYears  Int?
+  createdAt    DateTime @default(now())
+}
+
+model ResumeUploadLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model BackupCode {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  codeHash  String
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
