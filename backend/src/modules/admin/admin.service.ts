@@ -84,6 +84,23 @@ export class AdminService {
     return { items, total, page, pageSize };
   }
 
+  // ── Tickets ─────────────────────────────────────────────────────
+
+  async getTickets() {
+    return this.prisma.ticket.findMany({
+      select: {
+        id: true,
+        subject: true,
+        message: true,
+        category: true,
+        status: true,
+        createdAt: true,
+        user: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   // ── Analytics ───────────────────────────────────────────────────
 
   async getAnalytics() {

@@ -19,6 +19,94 @@ const ACTIVITY_ICON: Record<string, { icon: string; bg: string }> = {
   interview_scheduled: { icon: "📅", bg: "#eff6ff" },
 };
 
+interface Ticket {
+  id: string;
+  subject: string;
+  message: string;
+  category: string;
+  status: string;
+  createdAt: string;
+  user: { id: string; name: string; email: string };
+}
+
+function TicketTable({ getToken, t }: { getToken: () => string | null; t: ThemeTokens }) {
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+
+  useEffect(() => {
+    const fetchTickets = async () => {
+      try {
+        const res = await fetch("http://localhost:3000/api/admin/tickets", {
+          headers: { Authorization: `Bearer ${getToken()}` },
+        });
+        if (res.ok) setTickets(await res.json());
+      } catch {} finally { setLoading(false); }
+    };
+    fetchTickets();
+  }, []);
+
+  if (loading) {
+    return <div style={{ background: t.surface, borderRadius: 16, border: `1px solid ${t.border}`, padding: 20 }}>
+      {[1,2,3].map(i => <div key={i} style={{ height: 50, background: t.surfaceMuted, borderRadius: 10, marginBottom: 12 }} />)}
+    </div>;
+  }
+
+  if (tickets.length === 0) {
+    return <div style={{ background: t.surface, borderRadius: 16, border: `1px solid ${t.border}`, padding: 48, textAlign: "center", color: t.textMuted }}>
+      <p style={{ fontSize: 40, margin: "0 0 12px" }}>🎫</p>
+      <p style={{ fontSize: 16, fontWeight: 600 }}>No tickets yet</p>
+      <p style={{ fontSize: 14 }}>Users haven't submitted any support tickets.</p>
+    </div>;
+  }
+
+  return (
+    <div style={{ background: t.surface, borderRadius: 16, border: `1px solid ${t.border}`, overflow: "hidden" }}>
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead><tr style={{ background: t.surfaceAlt }}>
+          {["Subject","User","Email","Category","Status","Date"].map(h => (
+            <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, fontWeight: 600, color: t.textSecondary }}>{h}</th>
+          ))}
+        </tr></thead>
+        <tbody>
+          {tickets.map(ticket => (
+            <tr key={ticket.id} style={{ borderTop: `1px solid ${t.borderMuted}`, cursor: "pointer" }}
+              onClick={() => setSelectedTicket(selectedTicket?.id === ticket.id ? null : ticket)}
+              onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
+              onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
+              <td style={{ padding: "14px 16px", fontSize: 14, fontWeight: 600, color: t.textPrimary }}>{ticket.subject}</td>
+              <td style={{ padding: "14px 16px", fontSize: 13, color: t.textBody }}>{ticket.user.name}</td>
+              <td style={{ padding: "14px 16px", fontSize: 13, color: t.textSecondary }}>{ticket.user.email}</td>
+              <td style={{ padding: "14px 16px", fontSize: 13, textTransform: "capitalize", color: t.textBody }}>{ticket.category}</td>
+              <td style={{ padding: "14px 16px" }}>
+                <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99,
+                  background: ticket.status === "open" ? t.warningBg : ticket.status === "in_progress" ? t.infoBg : t.successBg,
+                  color: ticket.status === "open" ? t.warning : ticket.status === "in_progress" ? t.info : t.success }}>
+                  {ticket.status === "in_progress" ? "In Progress" : ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1)}
+                </span>
+              </td>
+              <td style={{ padding: "14px 16px", fontSize: 13, color: t.textSecondary }}>{new Date(ticket.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {selectedTicket && (
+        <div style={{ borderTop: `2px solid ${t.primary}`, padding: 20, background: t.surfaceAlt }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+            <div>
+              <p style={{ fontSize: 15, fontWeight: 700, color: t.textPrimary, margin: "0 0 4px" }}>{selectedTicket.subject}</p>
+              <p style={{ fontSize: 13, color: t.textSecondary, margin: 0 }}>From: {selectedTicket.user.name} ({selectedTicket.user.email})</p>
+            </div>
+            <span style={{ fontSize: 12, fontWeight: 600, padding: "4px 12px", borderRadius: 99,
+              background: t.primaryBg, color: t.primary }}>{selectedTicket.category}</span>
+          </div>
+          <p style={{ fontSize: 14, color: t.textBody, margin: "0 0 16px", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{selectedTicket.message}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function timeAgo(dateStr: string) {
   const diffMs = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diffMs / 60000);
@@ -267,13 +355,18 @@ export default function AdminDashboard() {
           label: "Categories",
           icon: "🗂️",
         },
-        {
-          id: "activity-logs",
-          label: "Activity Logs",
-          icon: "🕒",
-        },
-      ],
-    },
+          {
+            id: "activity-logs",
+            label: "Activity Logs",
+            icon: "🕒",
+          },
+          {
+            id: "tickets",
+            label: "Tickets",
+            icon: "🎫",
+          },
+        ],
+      },
     {
       label: "SETTINGS",
       items: [
@@ -811,6 +904,20 @@ export default function AdminDashboard() {
               </div>
             </div>
           )}
+          {/* Tickets Tab */}
+          {activeTab === "tickets" && (
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+                <div>
+                  <h1 style={{ fontSize: 24, fontWeight: 800, color: t.textPrimary, margin: "0 0 4px" }}>Support Tickets</h1>
+                  <p style={{ fontSize: 14, color: t.textSecondary, margin: 0 }}>Tickets submitted by users requiring attention.</p>
+                </div>
+              </div>
+
+              <TicketTable getToken={getToken} t={t} />
+            </div>
+          )}
+
           {activeTab === "settings" && (
   <div className="space-y-6">
     <div>
@@ -910,7 +1017,7 @@ export default function AdminDashboard() {
   </div>
 )}
 
-          {!["dashboard","users","analytics","categories","activity-logs"].includes(activeTab) && (
+          {!["dashboard","users","analytics","categories","activity-logs","tickets","settings"].includes(activeTab) && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "60vh" }}>
               <div style={{ textAlign: "center" }}>
                 <p style={{ fontSize: 48, margin: "0 0 16px" }}>🚧</p>

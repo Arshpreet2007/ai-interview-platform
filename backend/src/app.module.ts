@@ -8,6 +8,7 @@ import { ResumeModule } from './modules/resume/resume.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AdminModule } from "./modules/admin/admin.module";
 import { SessionModule } from './modules/session/session.module';
+import { TicketsModule } from './modules/tickets/tickets.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { SessionModule } from './modules/session/session.module';
     ResumeModule,
     AiModule,
     AdminModule, AdminModule, SessionModule,
+    TicketsModule,
   ],
   controllers: [AppController],
 })

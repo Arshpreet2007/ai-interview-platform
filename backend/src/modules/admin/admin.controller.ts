@@ -73,6 +73,14 @@ export class AdminController {
     });
   }
 
+  // ── Tickets ────────────────────────────────────────────────────
+
+  @Get('tickets')
+  async getTickets(@Req() req: any) {
+    this.assertAdmin(req);
+    return this.adminService.getTickets();
+  }
+
   // ── Analytics ───────────────────────────────────────────────────
 
   @Get('analytics')

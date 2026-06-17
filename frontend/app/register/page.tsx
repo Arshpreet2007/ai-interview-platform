@@ -44,11 +44,18 @@ export default function RegisterPage() {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!fullName || fullName.trim().length < 2) e.fullName = "Full name must be at least 2 characters.";
-    if (!/^[a-zA-Z\s'\-]+$/.test(fullName)) e.fullName = "Name may only contain letters, spaces, hyphens and apostrophes.";
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Enter a valid email address.";
+    const trimmed = fullName.trim();
+    if (!trimmed || trimmed.length < 2) e.fullName = "Full name must be at least 2 characters.";
+    else if (trimmed.length > 50) e.fullName = "Full name must be 50 characters or fewer.";
+    else if (!/^[a-zA-Z\s'\-]+$/.test(trimmed)) e.fullName = "Name may only contain letters, spaces, hyphens and apostrophes.";
+    if (!email) e.email = "Email is required.";
+    else if (/[A-Z]/.test(email)) e.email = "Email must be lowercase.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Enter a valid email address.";
+    else if (email.length > 254) e.email = "Email must be 254 characters or fewer.";
     if (!password || password.length < 8) e.password = "Password must be at least 8 characters.";
-    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d\s]).*$/.test(password))
+    else if (password.length > 72) e.password = "Password must be 72 characters or fewer.";
+    else if (/^\s|\s$/.test(password)) e.password = "Password must not have leading or trailing spaces.";
+    else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d\s]).*$/.test(password))
       e.password = "Must include uppercase, lowercase, digit, and symbol.";
     if (password !== confirmPassword) e.confirmPassword = "Passwords do not match.";
     if (!acceptTerms) e.acceptTerms = "You must accept the terms and conditions.";
