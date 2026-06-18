@@ -124,6 +124,20 @@ export default function DashboardPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("dashboard");
   const [dark, setDark] = useState(false);
+
+  // Persist dark mode
+  useEffect(() => {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark") setDark(true);
+  }, []);
+
+  const toggleDark = () => {
+    setDark(prev => {
+      const next = !prev;
+      localStorage.setItem("theme", next ? "dark" : "light");
+      return next;
+    });
+  };
   const [historyLoading, setHistoryLoading] = useState(true);
   const [history, setHistory] = useState<PastSession[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -133,6 +147,7 @@ export default function DashboardPage() {
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [settings, setSettings_] = useState({ emailNotifs: true, sessionReminders: false, language: "English" });
 
   // Settings sub-tabs
@@ -429,7 +444,7 @@ export default function DashboardPage() {
             </div>
             <div className="flex items-center gap-2.5">
               <button
-                onClick={() => setDark(!dark)}
+                onClick={toggleDark}
                 className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-[#22223a]"
               >
                 {dark ? <Sun size={15} className="text-amber-500" /> : <Moon size={15} className="text-slate-500" />}
@@ -459,13 +474,40 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-2">
-                <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-sm font-bold text-white">U</div>
-                <div>
+              <div className="relative">
+                <button onClick={() => setUserMenuOpen(!userMenuOpen)} className="flex items-center gap-2 rounded-xl px-2 py-1.5 transition-colors hover:bg-slate-50 dark:hover:bg-[#22223a]">
+                  <div className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-sm font-bold text-white">U</div>
                   <p className="text-[13px] font-bold text-slate-900 dark:text-white">User</p>
-                  <p className="text-[11px] text-slate-400">Free Plan</p>
-                </div>
-                <ChevronRight size={14} className="text-slate-400" />
+                  <ChevronDown size={14} className="text-slate-400" />
+                </button>
+                {userMenuOpen && (
+                  <div className="absolute right-0 top-12 z-[100] w-[220px] rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#1a1a2e]">
+                    <div className="border-b border-slate-200 px-4 py-4 dark:border-slate-800">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-sm font-bold text-white">U</div>
+                        <div>
+                          <p className="text-sm font-bold text-slate-900 dark:text-white">User</p>
+                          <p className="text-xs text-slate-400">Signed in</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-2">
+                      <button onClick={() => { setUserMenuOpen(false); setActiveTab("settings"); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-[#22223a]">
+                        <Settings size={15} /> Settings
+                      </button>
+                      <button onClick={() => { setUserMenuOpen(false); router.push("/resume"); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-[#22223a]">
+                        <Upload size={15} /> Upload Resume
+                      </button>
+                      <button onClick={() => { setUserMenuOpen(false); toggleDark(); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-[#22223a]">
+                        {dark ? <Sun size={15} /> : <Moon size={15} />} {dark ? "Light Mode" : "Dark Mode"}
+                      </button>
+                      <div className="my-1 border-t border-slate-200 dark:border-slate-800" />
+                      <button onClick={() => { localStorage.removeItem("token"); router.push("/login"); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-500/10">
+                        <LogOut size={15} /> Sign out
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </header>
@@ -1231,7 +1273,7 @@ export default function DashboardPage() {
                           <p className="text-xs text-slate-400">Switch between light and dark theme</p>
                         </div>
                         <button
-                          onClick={() => setDark(!dark)}
+                          onClick={toggleDark}
                           className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors ${dark ? "bg-indigo-500" : "bg-slate-300"}`}
                         >
                           <span className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${dark ? "left-[23px]" : "left-[3px]"}`} />
