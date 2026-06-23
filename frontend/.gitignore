@@ -38,3 +38,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+backend/ai_chatbot_backup.sql
+backend/prisma/schema.prisma.bak
