@@ -453,7 +453,7 @@ export default function SessionPage() {
                   ))}
                 </div>
               )}
-              {feedback.improvements?.length > 0 && (
+              {(feedback.improvements?.length ?? 0) > 0 && (
                 <div style={{ marginBottom: 16 }}>
                   <p
                     style={{
@@ -465,7 +465,7 @@ export default function SessionPage() {
                   >
                     💡 Tips to improve
                   </p>
-                  {feedback.improvements.map((t: string, i: number) => (
+                  {feedback.improvements?.map((t: string, i: number) => (
                     <p
                       key={i}
                       style={{
