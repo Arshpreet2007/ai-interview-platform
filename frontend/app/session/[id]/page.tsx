@@ -417,10 +417,10 @@ export default function SessionPage() {
                     Score
                   </p>
                   <p style={{ margin: 0, fontSize: 12, color: "#16a34a" }}>
-                    {feedback.score >= 8
-                      ? "Excellent!"
-                      : feedback.score >= 6
-                        ? "Good job!"
+                  {(feedback.score ?? 0) >= 8
+  ? "Excellent!"
+  : (feedback.score ?? 0) >= 6
+    ? "Good job!"
                         : "Keep practising!"}
                   </p>
                 </div>
