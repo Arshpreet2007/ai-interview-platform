@@ -1,4 +1,9 @@
-import { Injectable, BadRequestException, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import * as crypto from 'crypto';
 import * as path from 'path';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -114,7 +119,9 @@ export class ResumeService {
       const result = await parser.getText();
       parsed = { text: result.text, numpages: result.pages.length };
     } catch {
-      throw new BadRequestException('Could not parse PDF — file may be corrupt');
+      throw new BadRequestException(
+        'Could not parse PDF — file may be corrupt',
+      );
     }
 
     const text = parsed.text?.trim() ?? '';
@@ -125,7 +132,9 @@ export class ResumeService {
     }
 
     if (parsed.numpages > MAX_PAGES) {
-      throw new BadRequestException(`Resume must be ${MAX_PAGES} pages or fewer`);
+      throw new BadRequestException(
+        `Resume must be ${MAX_PAGES} pages or fewer`,
+      );
     }
 
     const storedName = `${crypto.randomUUID()}.pdf`;

@@ -1,4 +1,10 @@
-import { IsString, IsNotEmpty, IsUUID, MinLength, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsUUID,
+  MinLength,
+  MaxLength,
+} from 'class-validator';
 
 export class SubmitAnswerDto {
   @IsUUID()

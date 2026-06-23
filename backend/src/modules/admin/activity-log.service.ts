@@ -11,7 +11,12 @@ export type ActivityType =
 export class ActivityLogService {
   constructor(private prisma: PrismaService) {}
 
-  async log(type: ActivityType, title: string, description: string, userId?: string) {
+  async log(
+    type: ActivityType,
+    title: string,
+    description: string,
+    userId?: string,
+  ) {
     return this.prisma.activityLog.create({
       data: { type, title, description, userId },
     });

@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { authenticator } from 'otplib';
 import * as qrcode from 'qrcode';
 import * as bcrypt from 'bcrypt';
@@ -21,7 +25,8 @@ export class TwoFactorService {
   async generateSecret(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new BadRequestException('User not found');
-    if (user.twoFactorEnabled) throw new BadRequestException('2FA already enabled');
+    if (user.twoFactorEnabled)
+      throw new BadRequestException('2FA already enabled');
 
     const secret = authenticator.generateSecret();
     const otpauthUrl = authenticator.keyuri(user.email, 'AI Interview', secret);
@@ -43,8 +48,10 @@ export class TwoFactorService {
   // Step 2: Verify code and enable 2FA
   async verifyAndEnable(userId: string, token: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user?.twoFactorSecret) throw new BadRequestException('2FA setup not started');
-    if (user.twoFactorEnabled) throw new BadRequestException('2FA already enabled');
+    if (!user?.twoFactorSecret)
+      throw new BadRequestException('2FA setup not started');
+    if (user.twoFactorEnabled)
+      throw new BadRequestException('2FA already enabled');
 
     const secret = this.decrypt(user.twoFactorSecret);
     const isValid = authenticator.verify({ token, secret });
@@ -125,6 +132,9 @@ export class TwoFactorService {
       Buffer.from(this.encryptionKey, 'hex'),
       iv,
     );
-    return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString();
+    return Buffer.concat([
+      decipher.update(encrypted),
+      decipher.final(),
+    ]).toString();
   }
 }

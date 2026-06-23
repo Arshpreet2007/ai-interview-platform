@@ -1,4 +1,10 @@
-import { IsEmail, IsString, IsNotEmpty, IsBoolean, IsOptional } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  IsNotEmpty,
+  IsBoolean,
+  IsOptional,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export class LoginDto {

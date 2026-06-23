@@ -8,49 +8,86 @@ datasource db {
 }
 
 model User {
-  id               String    @id @default(uuid())
-  email            String    @unique
-  password         String
-  name             String
-  failedAttempts   Int       @default(0)
-  lockedUntil      DateTime?
-  twoFactorSecret  String?
-  twoFactorEnabled Boolean   @default(false)
-  role             String    @default("user")
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  tickets          Ticket[]
-  sessions         InterviewSession[]
-  backupCodes      BackupCode[]
-  resumes          Resume[]
-  uploadLogs       ResumeUploadLog[]
+  id                String             @id @default(uuid())
+  email             String             @unique
+  password          String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  name              String
+  failedAttempts    Int                @default(0)
+  lockedUntil       DateTime?
+  twoFactorEnabled  Boolean            @default(false)
+  twoFactorSecret   String?
+  role              String             @default("user")
+  backupCodes       BackupCode[]
+  interviewSessions InterviewSession[]
+  resumes           Resume[]
+  resumeUploadLogs  ResumeUploadLog[]
+  tickets           Ticket[]
+  activityLogs      ActivityLog[]
+  roadmaps          Roadmap[]
+  chatConversations ChatConversation[]
 }
 
 model InterviewSession {
   id         String     @id @default(uuid())
   userId     String
-  user       User       @relation(fields: [userId], references: [id])
-  category   String
-  difficulty String
   status     String     @default("active")
   score      Int?
   createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  updatedAt  DateTime   @default(now())
+  category   String
+  difficulty String
+  user       User       @relation(fields: [userId], references: [id])
   questions  Question[]
 }
 
 model Question {
   id          String           @id @default(uuid())
   sessionId   String
-  session     InterviewSession @relation(fields: [sessionId], references: [id])
   question    String
-  idealAnswer String
   answer      String?
   feedback    String?
   score       Int?
-  order       Int
   createdAt   DateTime         @default(now())
+  idealAnswer String
+  order       Int
+  session     InterviewSession @relation(fields: [sessionId], references: [id])
 }
+
+model Resume {
+  id           String   @id @default(uuid())
+  userId       String
+  storedName   String
+  originalName String
+  fileSize     Int
+  pages        Int
+  characters   Int
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  parsedLevel  String?
+  parsedRole   String?
+  parsedSkills String[]
+  parsedYears  Int?
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model ResumeUploadLog {
+  id        String   @id @default(uuid())
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model BackupCode {
+  id        String   @id @default(uuid())
+  userId    String
+  codeHash  String
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
 model Category {
   id        String   @id @default(uuid())
   name      String   @unique
@@ -58,7 +95,7 @@ model Category {
   isActive  Boolean  @default(true)
   order     Int      @default(0)
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @default(now())
 }
 
 model ActivityLog {
@@ -69,50 +106,72 @@ model ActivityLog {
   userId      String?
   createdAt   DateTime @default(now())
 
+  user User? @relation(fields: [userId], references: [id])
+
   @@index([createdAt])
   @@index([type])
 }
-model Resume {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id])
-  storedName   String
-  originalName String
-  fileSize     Int
-  pages        Int
-  characters   Int
-  isActive     Boolean  @default(true)
-  parsedSkills String[]
-  parsedRole   String?
-  parsedLevel  String?
-  parsedYears  Int?
-  createdAt    DateTime @default(now())
-}
 
-model ResumeUploadLog {
+model Roadmap {
   id        String   @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  topic     String
+  data      Json
+  completed String[] @default([])
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model Ticket {
-  id        String   @id @default(uuid())
+  id        String        @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
   subject   String
   message   String
   category  String
-  status    String   @default("open")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  status    String        @default("open")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id])
+  replies   TicketReply[]
+  chatConversation ChatConversation? @relation("TicketChat")
 }
 
-model BackupCode {
+model TicketReply {
   id        String   @id @default(uuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  codeHash  String
-  used      Boolean  @default(false)
+  ticketId  String
+  message   String
+  adminId   String
   createdAt DateTime @default(now())
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+}
+
+model ChatConversation {
+  id        String        @id @default(uuid())
+  userId    String
+  subject   String
+  status    String        @default("open")
+  ticketId  String?       @unique
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User          @relation(fields: [userId], references: [id])
+  messages  ChatMessage[]
+  ticket    Ticket?       @relation("TicketChat", fields: [ticketId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid())
+  conversationId String
+  role           String           // "user" or "assistant"
+  content        String
+  createdAt      DateTime         @default(now())
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id])
+
+  @@index([conversationId])
 }

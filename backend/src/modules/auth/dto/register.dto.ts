@@ -16,7 +16,8 @@ export class RegisterDto {
   @MinLength(2)
   @MaxLength(50)
   @Matches(/^[a-zA-Z\s'\-]+$/, {
-    message: 'Full name may only contain letters, spaces, hyphens and apostrophes',
+    message:
+      'Full name may only contain letters, spaces, hyphens and apostrophes',
   })
   @Transform(({ value }) => value?.trim())
   fullName: string;
@@ -32,7 +33,8 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(72)
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d\s]).*$/, {
-    message: 'Password must contain at least one uppercase, one lowercase, one digit, and one symbol',
+    message:
+      'Password must contain at least one uppercase, one lowercase, one digit, and one symbol',
   })
   @Matches(/^\S.*\S$|^\S$/, {
     message: 'Password must not have leading or trailing spaces',

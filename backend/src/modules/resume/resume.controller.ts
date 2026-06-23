@@ -24,7 +24,10 @@ export class ResumeController {
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         if (file.mimetype !== 'application/pdf') {
-          return cb(new BadRequestException('Only PDF files are allowed'), false);
+          return cb(
+            new BadRequestException('Only PDF files are allowed'),
+            false,
+          );
         }
         cb(null, true);
       },

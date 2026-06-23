@@ -1,0 +1,4 @@
+- [ ] Update frontend Interview page: add Back button routing to /practice
+- [ ] (Optional) Adjust UI placement so Back button is visible (top of page)
+- [ ] Provide Go errors-handling answer in the expected “type your answer” field (handled by user submission, not code)
+- [ ] Run frontend/typecheck or lint if available

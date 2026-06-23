@@ -1,4 +1,9 @@
-import { Injectable, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AiService } from '../ai/ai.service';
 import { CreateSessionDto } from './dto/create-session.dto';
@@ -22,7 +27,10 @@ export class SessionService {
       const resume = await this.prisma.resume.findFirst({
         where: { userId, isActive: true },
       });
-      if (!resume) throw new BadRequestException('No active resume found. Upload a resume first.');
+      if (!resume)
+        throw new BadRequestException(
+          'No active resume found. Upload a resume first.',
+        );
       resumeContext = {
         skills: resume.parsedSkills,
         role: resume.parsedRole ?? 'Software Engineer',
@@ -37,7 +45,9 @@ export class SessionService {
     );
 
     if (!generated.length) {
-      throw new BadRequestException('Failed to generate questions. Please try again.');
+      throw new BadRequestException(
+        'Failed to generate questions. Please try again.',
+      );
     }
 
     const session = await this.prisma.interviewSession.create({
@@ -83,7 +93,8 @@ export class SessionService {
       where: { id: dto.questionId, sessionId },
     });
     if (!question) throw new NotFoundException('Question not found');
-    if (question.answer) throw new ForbiddenException('Question already answered');
+    if (question.answer)
+      throw new ForbiddenException('Question already answered');
 
     // Touchpoint 3: Evaluate answer
     const evaluation = await this.ai.evaluateAnswer(
@@ -119,7 +130,8 @@ export class SessionService {
         select: { score: true },
       });
       const avgScore = Math.round(
-        allQuestions.reduce((sum, q) => sum + (q.score ?? 0), 0) / allQuestions.length,
+        allQuestions.reduce((sum, q) => sum + (q.score ?? 0), 0) /
+          allQuestions.length,
       );
       await this.prisma.interviewSession.update({
         where: { id: sessionId },
@@ -140,7 +152,7 @@ export class SessionService {
   async getSessions(userId: string) {
     return this.prisma.interviewSession.findMany({
       where: { userId },
-      orderBy: { createdAt: "desc" },
+      orderBy: { createdAt: 'desc' },
       select: {
         id: true,
         category: true,

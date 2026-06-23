@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Get, Body, UseGuards, Req, Delete } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
@@ -18,9 +18,21 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @Post('admin-login')
+  adminLogin(@Body() dto: LoginDto) {
+    return this.authService.adminLogin(dto);
+  }
+
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
   me(@Req() req: any) {
     return this.authService.me(req.user.sub);
   }
+
+  @Delete('delete-account')
+  @UseGuards(AuthGuard('jwt'))
+  deleteAccount(@Req() req: any) {
+    return this.authService.deleteAccount(req.user.sub);
+  }
 }
+

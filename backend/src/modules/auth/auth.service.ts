@@ -28,6 +28,10 @@ export class AuthService {
     });
     if (existing) throw new ConflictException('Email already in use');
 
+    if (dto.fullName.toLowerCase() === 'admin') {
+      throw new ConflictException('This display name is reserved');
+    }
+
     const hash = await bcrypt.hash(dto.password, 12);
     const user = await this.prisma.user.create({
       data: {
@@ -47,10 +51,31 @@ export class AuthService {
     return this.signToken(user.id, user.email, false);
   }
 
+  async adminLogin(dto: LoginDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    if (!user || user.role !== 'admin') {
+      throw new UnauthorizedException('Invalid admin credentials');
+    }
+
+    const validPassword = await bcrypt.compare(dto.password, user.password);
+    if (!validPassword) {
+      throw new UnauthorizedException('Invalid admin credentials');
+    }
+
+    return this.signToken(user.id, user.email, false);
+  }
+
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
+
+    if (user && user.role === 'admin') {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
     if (user?.lockedUntil && user.lockedUntil > new Date()) {
       const minutesLeft = Math.ceil(
@@ -103,9 +128,67 @@ export class AuthService {
   async me(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+      },
     });
     return user;
+  }
+
+  async deleteAccount(userId: string) {
+    // Delete in dependency order to avoid FK issues.
+    // Note: Prisma handles transaction consistency.
+    await this.prisma.$transaction(async (prisma) => {
+      // Interview sessions and their questions
+      const sessions = await prisma.interviewSession.findMany({
+        where: { userId },
+        select: { id: true },
+      });
+
+      for (const s of sessions) {
+        await prisma.question.deleteMany({ where: { sessionId: s.id } });
+      }
+      await prisma.interviewSession.deleteMany({ where: { userId } });
+
+      // Resumes + logs
+      await prisma.resumeUploadLog.deleteMany({ where: { userId } });
+      await prisma.resume.deleteMany({ where: { userId } });
+
+      // Tickets + replies
+      const tickets = await prisma.ticket.findMany({
+        where: { userId },
+        select: { id: true },
+      });
+      for (const t of tickets) {
+        await prisma.ticketReply.deleteMany({ where: { ticketId: t.id } });
+      }
+      // Chat conversations for this user
+      const conversations = await prisma.chatConversation.findMany({
+        where: { userId },
+        select: { id: true },
+      });
+
+      for (const c of conversations) {
+        await prisma.chatMessage.deleteMany({ where: { conversationId: c.id } });
+      }
+      await prisma.chatConversation.deleteMany({ where: { userId } });
+
+      await prisma.ticket.deleteMany({ where: { userId } });
+
+      // Backups + activity logs + roadmaps
+      await prisma.backupCode.deleteMany({ where: { userId } });
+      await prisma.roadmap.deleteMany({ where: { userId } });
+      await prisma.activityLog.deleteMany({ where: { userId } });
+
+      // Finally delete the user
+      await prisma.user.delete({ where: { id: userId } });
+    });
+
+    return { message: 'Account deleted' };
   }
 
   private signToken(userId: string, email: string, rememberMe: boolean) {
@@ -116,3 +199,4 @@ export class AuthService {
     };
   }
 }
+

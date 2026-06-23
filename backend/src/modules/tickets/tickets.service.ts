@@ -22,11 +22,25 @@ export class TicketsService {
     return this.prisma.ticket.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
+      include: {
+        replies: {
+          select: { id: true, message: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
     });
   }
 
   async findOne(id: string) {
-    const ticket = await this.prisma.ticket.findUnique({ where: { id } });
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id },
+      include: {
+        replies: {
+          select: { id: true, message: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
     if (!ticket) throw new NotFoundException('Ticket not found');
     return ticket;
   }

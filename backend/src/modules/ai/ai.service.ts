@@ -18,10 +18,12 @@ export class AiService {
     });
 
     if (!response.ok) {
-      throw new InternalServerErrorException(`Ollama error: ${response.statusText}`);
+      throw new InternalServerErrorException(
+        `Ollama error: ${response.statusText}`,
+      );
     }
 
-    const data = await response.json() as { response: string };
+    const data = (await response.json()) as { response: string };
     return data.response;
   }
 
@@ -48,7 +50,9 @@ Return ONLY the JSON object, no explanation.`;
       const content = await this.call(prompt);
       return JSON.parse(content);
     } catch {
-      throw new InternalServerErrorException('Failed to parse resume structure');
+      throw new InternalServerErrorException(
+        'Failed to parse resume structure',
+      );
     }
   }
 
