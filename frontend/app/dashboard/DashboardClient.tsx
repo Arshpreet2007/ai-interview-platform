@@ -1358,12 +1358,16 @@ Rules:
                     placeholder="Search interviews, topics, tickets..."
                     className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
                   />
-                  {searchQuery && (
-                    <button onClick={() => { setSearchQuery(""); setGlobalSearchOpen(false); setGlobalSearchResults({ sessions: [], tickets: [], categories: [] }); }}
-                      className="flex-shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-                      <X size={15} />
-                    </button>
-                  )}
+                  <button
+  onClick={() => {
+    setSearchQuery("");
+    setGlobalSearchOpen(false);
+    setGlobalSearchResults({ sessions: [], tickets: [], categories: [], nav: [] });
+  }}
+  className="flex-shrink-0 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+>
+  <X size={15} />
+</button>
                 </div>
                 {globalSearchOpen && (
                   <div className="absolute left-0 top-full mt-2 w-full rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-[#1a1a2e] z-50 max-h-80 overflow-y-auto">
