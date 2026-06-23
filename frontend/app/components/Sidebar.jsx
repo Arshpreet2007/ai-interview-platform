@@ -1,6 +1,5 @@
 "use client";
-
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   LayoutGrid,
   History as HistoryIcon,
@@ -20,6 +19,7 @@ const NAV_ITEMS = [
 
 export default function Sidebar() {
   const router = useRouter();
+  const pathname = usePathname(); // 👈 get current route
 
   return (
     <aside className="w-64 h-screen bg-white border-r border-gray-100 flex flex-col fixed left-0 top-0">
@@ -44,11 +44,13 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 px-4 space-y-1">
-        {NAV_ITEMS.map((item, i) => {
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const activeClass = "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-indigo-50 text-indigo-600";
-          const inactiveClass = "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-gray-600 hover:bg-gray-50";
-          const linkClass = i === 0 ? activeClass : inactiveClass;
+          const isActive = pathname === item.href || pathname.startsWith(item.href + "/"); // 👈 dynamic active check
+          const linkClass = isActive
+            ? "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-indigo-50 text-indigo-600"
+            : "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-gray-600 hover:bg-gray-50";
+
           return (
             <a key={item.label} href={item.href} className={linkClass}>
               <Icon className="w-4 h-4" />

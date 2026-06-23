@@ -16,8 +16,132 @@
   --background: #0a0a0a;
   --foreground: #ededed;
 }
+@media (max-width: 767px) {
+  main {
+    margin-left: 0 !important;
+  }
+}
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Sidebar transitions for mobile */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 40;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.sidebar-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.sidebar-mobile {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  z-index: 50;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+.sidebar-mobile.open {
+  transform: translateX(0);
+}
+
+/* Hide scrollbar on mobile sidebar */
+.sidebar-mobile::-webkit-scrollbar {
+  display: none;
+}
+.sidebar-mobile {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (max-width: 767px) {
+  .sidebar-desktop {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .sidebar-mobile-toggle {
+    display: none !important;
+  }
+  .sidebar-overlay {
+    display: none !important;
+  }
+  .sidebar-mobile {
+    display: none !important;
+  }
+}
+/* ── Sidebar desktop: hidden on mobile ── */
+.sidebar-desktop {
+  display: flex;
+}
+
+/* ── Mobile overlay backdrop ── */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 19;
+}
+
+.sidebar-overlay.open {
+  display: block;
+}
+
+/* ── Mobile sidebar drawer ── */
+.sidebar-mobile {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: 230px;
+  z-index: 20;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+}
+
+.sidebar-mobile.open {
+  transform: translateX(0);
+}
+
+/* ── Hamburger: hidden on desktop ── */
+.sidebar-mobile-toggle {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* Hide desktop sidebar on mobile */
+  .sidebar-desktop {
+    display: none;
+  }
+
+  /* Show mobile sidebar */
+  .sidebar-mobile {
+    display: flex;
+  }
+
+  /* Show hamburger button */
+  .sidebar-mobile-toggle {
+    display: flex;
+  }
+
+  /* Main content takes full width on mobile */
+  main {
+    margin-left: 0 !important;
+  }
 }

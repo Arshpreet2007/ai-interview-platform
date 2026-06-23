@@ -198,14 +198,20 @@ export default function ResultsPage() {
         })}
 
         {/* Actions */}
-        <div style={{ display: "flex", gap: 12, marginTop: 8, marginBottom: 40 }}>
-          <button onClick={() => router.push("/dashboard")} style={{
-            flex: 1, padding: "13px", borderRadius: 12, border: "none",
-            background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-            color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer" }}>
-            Start New Session →
-          </button>
-        </div>
+        {/* Actions */}
+<div style={{ display: "flex", gap: 12, marginTop: 8, marginBottom: 40 }}>
+  <button onClick={() => router.push("/dashboard?tab=history")} style={{
+    flex: 1, padding: "13px", borderRadius: 12, border: "1.5px solid #e4e4e7",
+    background: "#fff", color: "#6366f1", fontSize: 15, fontWeight: 600, cursor: "pointer" }}>
+    ← Back to History
+  </button>
+  <button onClick={() => router.push("/dashboard?tab=practice")} style={{
+    flex: 1, padding: "13px", borderRadius: 12, border: "none",
+    background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+    color: "#fff", fontSize: 15, fontWeight: 600, cursor: "pointer" }}>
+    Start New Session →
+  </button>
+</div>
       </div>
     </div>
   );

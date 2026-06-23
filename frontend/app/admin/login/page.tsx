@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
     if (Object.keys(e).length > 0) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/api/auth/login", {
+      const res = await fetch("http://localhost:3000/api/auth/admin-login", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.toLowerCase(), password }),
       });
