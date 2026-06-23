@@ -40,3 +40,5 @@ yarn-error.log*
 next-env.d.ts
 backend/ai_chatbot_backup.sql
 backend/prisma/schema.prisma.bak
+backend/ai_chatbot_backup.sql
+backend/prisma/schema.prisma.bak
