@@ -425,7 +425,7 @@ export default function SessionPage() {
                   </p>
                 </div>
               </div>
-              {feedback.strengths?.length > 0 && (
+              {(feedback.strengths?.length ?? 0) > 0 && (
                 <div style={{ marginBottom: 16 }}>
                   <p
                     style={{
