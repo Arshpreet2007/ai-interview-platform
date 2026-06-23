@@ -437,7 +437,7 @@ export default function SessionPage() {
                   >
                     ✅ Strengths
                   </p>
-                  {feedback.strengths.map((s: string, i: number) => (
+                  {feedback.strengths?.map((s: string, i: number) => (
                     <p
                       key={i}
                       style={{
