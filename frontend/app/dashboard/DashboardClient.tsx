@@ -1559,15 +1559,15 @@ Rules:
                       <p className="text-xs text-slate-400">{userData?.email || ""}</p>
                     </div>
                     <div>
-                      <button onClick={() => { setUserProfileOpen(false); handleTabChange("settings"); }}
-                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#22223a]">
-                        <Settings size={14} /> Settings
-                      </button>
-                      <button onClick={() => { setUserProfileOpen(false); handleTabChange("analytics"); }}
-                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#22223a]">
-                        <BarChart3 size={14} /> Analytics
-                      </button>
-                    </div>
+  <button onClick={() => { setUserProfileOpen(false); handleTabChange("settings"); setSettingsTab("profile"); }}
+    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#22223a]">
+    <User size={14} /> Profile
+  </button>
+  <button onClick={() => { setUserProfileOpen(false); handleTabChange("settings"); setSettingsTab("general"); }}
+    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#22223a]">
+    <Settings size={14} /> Settings
+  </button>
+</div>
                     <div className="border-t border-slate-200 dark:border-slate-800">
                       <button
                         onClick={() => { localStorage.removeItem("token"); router.push("/login"); }}
