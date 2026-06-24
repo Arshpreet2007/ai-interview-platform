@@ -498,7 +498,10 @@ export default function DashboardPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
-  const [userData, setUserData] = useState<{ name: string; email: string } | null>(null);
+  const [userData, setUserData] = useState<{ name: string; email: string; createdAt?: string } | null>(null);
+const [profileName, setProfileName] = useState("");
+const [profileEmail, setProfileEmail] = useState("");
+const [profileSaving, setProfileSaving] = useState(false);
   const [userProfileOpen, setUserProfileOpen] = useState(false);
 
   // ── Global search state ──
@@ -568,7 +571,11 @@ export default function DashboardPage() {
         });
         if (res.ok) {
           const data = await res.json();
-          setUserData({ name: data.name || data.email?.split("@")[0] || "User", email: data.email || "" });
+          const name = data.name || data.email?.split("@")[0] || "User";
+          const email = data.email || "";
+          setUserData({ name, email, createdAt: data.createdAt });
+          setProfileName(name);
+          setProfileEmail(email);
         }
       } catch {}
     };
@@ -2360,59 +2367,90 @@ Rules:
   <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#1a1a2e]">
     <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-slate-700">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-xl font-bold text-white shadow-lg">
-        {userData?.name?.charAt(0)?.toUpperCase() || "U"}
+        {profileName?.charAt(0)?.toUpperCase() || "U"}
       </div>
       <div>
-        <h2 className="text-[17px] font-bold text-slate-900 dark:text-white">{userData?.name || "User"}</h2>
-        <p className="text-sm text-slate-400">{userData?.email || ""}</p>
+        <h2 className="text-[17px] font-bold text-slate-900 dark:text-white">{profileName || "User"}</h2>
+        <p className="text-sm text-slate-400">{profileEmail || ""}</p>
         <span className="mt-1 inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">User</span>
       </div>
     </div>
+
     <div className="space-y-4">
       <div>
         <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Full Name</label>
         <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
           <User size={16} className="text-slate-400" />
           <input
-            key={userData?.name}
-            defaultValue={userData?.name || ""}
+            value={profileName}
+            onChange={e => setProfileName(e.target.value)}
             placeholder="Enter your name"
             className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
           />
         </div>
       </div>
+
       <div>
         <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
         <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
           <Mail size={16} className="text-slate-400" />
           <input
-            key={userData?.email}
-            defaultValue={userData?.email || ""}
+            value={profileEmail}
+            onChange={e => setProfileEmail(e.target.value)}
             placeholder="Enter your email"
             className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
           />
         </div>
       </div>
+
       <div>
         <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Member Since</label>
         <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
           <Calendar size={16} className="text-slate-400" />
           <span className="text-sm text-slate-500 dark:text-slate-400">
-            {history.length > 0
-              ? new Date(history[history.length - 1].createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+            {userData?.createdAt
+              ? new Date(userData.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
               : "—"}
           </span>
         </div>
       </div>
+
       <div>
         <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Total Sessions</label>
         <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
           <FileText size={16} className="text-slate-400" />
-          <span className="text-sm text-slate-500 dark:text-slate-400">{totalInterviews} sessions completed</span>
+          <span className="text-sm text-slate-500 dark:text-slate-400">
+            {historyLoading ? "Loading..." : `${totalInterviews} sessions completed`}
+          </span>
         </div>
       </div>
-      <button className="rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition-all hover:-translate-y-0.5">
-        Save Changes
+
+      <button
+        disabled={profileSaving}
+        onClick={async () => {
+          setProfileSaving(true);
+          try {
+            const token = localStorage.getItem("token");
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/auth/profile`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ name: profileName, email: profileEmail }),
+            });
+            if (res.ok) {
+              setUserData(prev => prev ? { ...prev, name: profileName, email: profileEmail } : prev);
+              setToast({ message: "Profile updated successfully!", type: "success" });
+            } else {
+              throw new Error("Failed to update profile");
+            }
+          } catch (e: any) {
+            setToast({ message: e.message || "Failed to update profile", type: "error" });
+          } finally {
+            setProfileSaving(false);
+          }
+        }}
+        className="flex items-center gap-2 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition-all hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {profileSaving ? <><Loader2 size={15} className="animate-spin" /> Saving...</> : "Save Changes"}
       </button>
     </div>
   </div>
