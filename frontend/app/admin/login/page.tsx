@@ -30,14 +30,14 @@ export default function AdminLoginPage() {
     if (Object.keys(e).length > 0) return;
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/api/auth/admin-login", {
+      const res = await fetch("REPLACE_API_URL/api/auth/admin-login", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.toLowerCase(), password }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Login failed");
       const token = data.token || data.access_token || "";
-      const meRes = await fetch("http://localhost:3000/api/auth/me", { headers: { Authorization: `Bearer ${token}` } });
+      const meRes = await fetch("REPLACE_API_URL/api/auth/me", { headers: { Authorization: `Bearer ${token}` } });
       const me = await meRes.json();
       if (me.role !== "admin") throw new Error("Access denied. Admins only.");
       localStorage.setItem("admin_token", token);
