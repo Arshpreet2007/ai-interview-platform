@@ -88,7 +88,16 @@ const LUCIDE_ICON_OPTIONS = [
   "Watch","Waves","Waypoints","Webcam","Webhook","Weight","Wheat",
   "Wifi","Wind","Wine","Wrench","X","Youtube","ZapOff","ZoomIn","ZoomOut",
 ];
-
+const [viewUser, setViewUser] = useState<User | null>(null);
+const [editUser, setEditUser] = useState<User | null>(null);
+const [editUserForm, setEditUserForm] = useState({ name: "", email: "", role: "" });
+const [editUserLoading, setEditUserLoading] = useState(false);
+const [editUserError, setEditUserError] = useState("");
+const [suspendUser, setSuspendUser] = useState<User | null>(null);
+const [deleteUser, setDeleteUser] = useState<User | null>(null);
+const [actionLoading, setActionLoading] = useState(false);
+const [userSessions, setUserSessions] = useState<{id:string;category:string;difficulty:string;status:string;score?:number;createdAt:string}[]>([]);
+const [userSessionsLoading, setUserSessionsLoading] = useState(false);
 function LucideIcon({ name, size = 18, color }: { name?: string; size?: number; color?: string }) {
   if (!name) return <span style={{ fontSize: size }}>🗂️</span>;
   const iconName = name.replace(/-./g, (m) => m[1].toUpperCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
@@ -1156,14 +1165,47 @@ export default function AdminDashboard() {
                             <span onClick={() => setOpenMenuId(openMenuId === u.id ? null : u.id)}>···</span>
                             {openMenuId === u.id && (
                               <div style={{ position: "absolute", right: 16, top: "100%", background: t.surface, border: `1px solid ${t.border}`, borderRadius: 10, boxShadow: t.shadow, zIndex: 30, minWidth: 140, overflow: "hidden" }}>
-                                {["View Profile","Edit User","Suspend User","Delete User"].map((opt) => (
-                                  <div key={opt} onClick={() => setOpenMenuId(null)}
-                                    style={{ padding: "8px 14px", fontSize: 13, fontWeight: 500, color: opt === "Delete User" ? t.danger : t.textBody, whiteSpace: "nowrap" }}
-                                    onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
-                                    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                                    {opt}
-                                  </div>
-                                ))}
+{[
+  { label: "View Profile", icon: "Eye" },
+  { label: "Edit User", icon: "Pencil" },
+  { label: "Suspend User", icon: "Ban" },
+  { label: "Delete User", icon: "Trash2" },
+].map((opt) => (
+  <div key={opt.label}
+    onClick={async () => {
+      setOpenMenuId(null);
+      if (opt.label === "View Profile") {
+        setViewUser(u);
+        setUserSessionsLoading(true);
+        try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/admin/users/${u.id}`, {
+            headers: { Authorization: `Bearer ${getToken()}` },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setUserSessions(data.sessions || data.interviewSessions || []);
+          }
+        } catch {} finally { setUserSessionsLoading(false); }
+      }
+      if (opt.label === "Edit User") {
+        setEditUser(u);
+        setEditUserForm({ name: u.name, email: u.email, role: u.role });
+        setEditUserError("");
+      }
+      if (opt.label === "Suspend User") setSuspendUser(u);
+      if (opt.label === "Delete User") setDeleteUser(u);
+    }}
+    style={{
+      padding: "9px 14px", fontSize: 13, fontWeight: 500,
+      color: opt.label === "Delete User" ? t.danger : opt.label === "Suspend User" ? t.warning : t.textBody,
+      whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, cursor: "pointer"
+    }}
+    onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
+    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
+    <LucideIcon name={opt.icon} size={14} color={opt.label === "Delete User" ? t.danger : opt.label === "Suspend User" ? t.warning : t.textSecondary} />
+    {opt.label}
+  </div>
+))}
                               </div>
                             )}
                           </td>
@@ -1316,14 +1358,47 @@ export default function AdminDashboard() {
                             <span onClick={() => setOpenMenuId(openMenuId === u.id ? null : u.id)}>···</span>
                             {openMenuId === u.id && (
                               <div style={{ position: "absolute", right: 16, top: "100%", background: t.surface, border: `1px solid ${t.border}`, borderRadius: 10, boxShadow: t.shadow, zIndex: 30, minWidth: 140, overflow: "hidden" }}>
-                                {["View Profile","Edit User","Suspend User","Delete User"].map((opt) => (
-                                  <div key={opt} onClick={() => setOpenMenuId(null)}
-                                    style={{ padding: "8px 14px", fontSize: 13, fontWeight: 500, color: opt === "Delete User" ? t.danger : t.textBody, whiteSpace: "nowrap" }}
-                                    onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
-                                    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                                    {opt}
-                                  </div>
-                                ))}
+                                {[
+  { label: "View Profile", icon: "Eye" },
+  { label: "Edit User", icon: "Pencil" },
+  { label: "Suspend User", icon: "Ban" },
+  { label: "Delete User", icon: "Trash2" },
+].map((opt) => (
+  <div key={opt.label}
+    onClick={async () => {
+      setOpenMenuId(null);
+      if (opt.label === "View Profile") {
+        setViewUser(u);
+        setUserSessionsLoading(true);
+        try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/admin/users/${u.id}`, {
+            headers: { Authorization: `Bearer ${getToken()}` },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setUserSessions(data.sessions || data.interviewSessions || []);
+          }
+        } catch {} finally { setUserSessionsLoading(false); }
+      }
+      if (opt.label === "Edit User") {
+        setEditUser(u);
+        setEditUserForm({ name: u.name, email: u.email, role: u.role });
+        setEditUserError("");
+      }
+      if (opt.label === "Suspend User") setSuspendUser(u);
+      if (opt.label === "Delete User") setDeleteUser(u);
+    }}
+    style={{
+      padding: "9px 14px", fontSize: 13, fontWeight: 500,
+      color: opt.label === "Delete User" ? t.danger : opt.label === "Suspend User" ? t.warning : t.textBody,
+      whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 8, cursor: "pointer"
+    }}
+    onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
+    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
+    <LucideIcon name={opt.icon} size={14} color={opt.label === "Delete User" ? t.danger : opt.label === "Suspend User" ? t.warning : t.textSecondary} />
+    {opt.label}
+  </div>
+))}
                               </div>
                             )}
                           </td>
