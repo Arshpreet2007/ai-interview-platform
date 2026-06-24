@@ -7,7 +7,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/health")
+    fetch("http://localhost:3000/api/health")
       .then((res) => res.json())
       .then((data) => setHealth(data))
       .catch((err) => setError(err.message));
