@@ -2357,45 +2357,66 @@ Rules:
                 </div>
 
                 {settingsTab === "profile" && (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#1a1a2e]">
-                    <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-slate-700">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-xl font-bold text-white shadow-lg">
-                        {userData?.name?.charAt(0)?.toUpperCase() || "U"}
-                      </div>
-                      <div>
-                        <h2 className="text-[17px] font-bold text-slate-900 dark:text-white">{userData?.name || "User"}</h2>
-                        <p className="text-sm text-slate-400">{userData?.email || ""}</p>
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <div>
-                        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Full Name</label>
-                        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
-                          <User size={16} className="text-slate-400" />
-                          <input
-                            defaultValue={userData?.name || ""}
-                            placeholder="Enter your name"
-                            className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
-                        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
-                          <Mail size={16} className="text-slate-400" />
-                          <input
-                            defaultValue={userData?.email || ""}
-                            placeholder="Enter your email"
-                            className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
-                          />
-                        </div>
-                      </div>
-                      <button className="rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition-all hover:-translate-y-0.5">
-                        Save Changes
-                      </button>
-                    </div>
-                  </div>
-                )}
+  <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#1a1a2e]">
+    <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-slate-700">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-xl font-bold text-white shadow-lg">
+        {userData?.name?.charAt(0)?.toUpperCase() || "U"}
+      </div>
+      <div>
+        <h2 className="text-[17px] font-bold text-slate-900 dark:text-white">{userData?.name || "User"}</h2>
+        <p className="text-sm text-slate-400">{userData?.email || ""}</p>
+        <span className="mt-1 inline-block rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">User</span>
+      </div>
+    </div>
+    <div className="space-y-4">
+      <div>
+        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Full Name</label>
+        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
+          <User size={16} className="text-slate-400" />
+          <input
+            key={userData?.name}
+            defaultValue={userData?.name || ""}
+            placeholder="Enter your name"
+            className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+          />
+        </div>
+      </div>
+      <div>
+        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
+        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
+          <Mail size={16} className="text-slate-400" />
+          <input
+            key={userData?.email}
+            defaultValue={userData?.email || ""}
+            placeholder="Enter your email"
+            className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+          />
+        </div>
+      </div>
+      <div>
+        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Member Since</label>
+        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
+          <Calendar size={16} className="text-slate-400" />
+          <span className="text-sm text-slate-500 dark:text-slate-400">
+            {history.length > 0
+              ? new Date(history[history.length - 1].createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })
+              : "—"}
+          </span>
+        </div>
+      </div>
+      <div>
+        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Total Sessions</label>
+        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
+          <FileText size={16} className="text-slate-400" />
+          <span className="text-sm text-slate-500 dark:text-slate-400">{totalInterviews} sessions completed</span>
+        </div>
+      </div>
+      <button className="rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition-all hover:-translate-y-0.5">
+        Save Changes
+      </button>
+    </div>
+  </div>
+)}
 
                 {settingsTab === "general" && (
                   <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#1a1a2e]">
