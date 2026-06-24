@@ -358,6 +358,7 @@ export default function AdminDashboard() {
   const openMenuRef = useRef<HTMLDivElement>(null);
 
   const [viewUser, setViewUser] = useState<User | null>(null);
+const [adminUser, setAdminUser] = useState<{name:string;email:string} | null>(null);
 const [editUser, setEditUser] = useState<User | null>(null);
 const [editUserForm, setEditUserForm] = useState({ name: "", email: "", role: "" });
 const [editUserLoading, setEditUserLoading] = useState(false);
@@ -479,6 +480,13 @@ const [userSessionsLoading, setUserSessionsLoading] = useState(false);
   const [analyticsTo, setAnalyticsTo] = useState<string>("");
 
   const getToken = () => localStorage.getItem("admin_token");
+  useEffect(() => {
+    const token = localStorage.getItem("admin_token");
+    if (!token) return;
+    fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` }
+    }).then(r => r.json()).then(d => setAdminUser({ name: d.name, email: d.email })).catch(() => {});
+  }, []);
 
   const fetchUsers = async (page = 1, searchTerm = "", signal?: AbortSignal) => {
 
@@ -1053,7 +1061,7 @@ const [userSessionsLoading, setUserSessionsLoading] = useState(false);
                   onClick={(e) => e.stopPropagation()}>
                   <div style={{ padding: "14px 16px", borderBottom: `1px solid ${t.borderMuted}` }}>
                     <p style={{ fontSize: 14, fontWeight: 700, color: t.textPrimary, margin: "0 0 2px" }}>Admin User</p>
-                    <p style={{ fontSize: 12, color: t.textSecondary, margin: 0 }}>admin@example.com</p>
+                    <p style={{ fontSize: 12, color: t.textSecondary, margin: 0 }}>{adminUser?.email || "admin@example.com"}</p>
                   </div>
                   <div>
                     {[{ label: "Profile", icon: "User", tab: "settings" }, { label: "Account Settings", icon: "Settings", tab: "settings" }, { label: "Notifications", icon: "Bell", tab: "notifications" }].map((item) => (
@@ -1795,11 +1803,11 @@ const [userSessionsLoading, setUserSessionsLoading] = useState(false);
                   <h2 style={{ fontSize: 16, fontWeight: 700, color: t.textPrimary, margin: "0 0 16px" }}>Admin Profile</h2>
                   <div style={{ marginBottom: 14 }}>
                     <label style={{ fontSize: 12, color: t.textSecondary, display: "block", marginBottom: 6 }}>Name</label>
-                    <input type="text" defaultValue="Admin" style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surface, color: t.textBody, fontSize: 14, outline: "none" }} />
+                    <input type="text" defaultValue={adminUser?.name || "Admin"} style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surface, color: t.textBody, fontSize: 14, outline: "none" }} />
                   </div>
                   <div>
                     <label style={{ fontSize: 12, color: t.textSecondary, display: "block", marginBottom: 6 }}>Email</label>
-                    <input type="email" defaultValue="admin@example.com" style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surface, color: t.textBody, fontSize: 14, outline: "none" }} />
+                    <input type="email" defaultValue={adminUser?.email || "admin@example.com"} style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surface, color: t.textBody, fontSize: 14, outline: "none" }} />
                   </div>
                 </div>
                 <div style={{ background: t.surface, borderRadius: 16, border: `1px solid ${t.border}`, padding: 24 }}>
