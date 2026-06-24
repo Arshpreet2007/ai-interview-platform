@@ -355,6 +355,8 @@ export default function AdminDashboard() {
   const profileRef = useRef<HTMLDivElement>(null);
 
   const notificationPollIntervalMs = 20000;
+  const openMenuRef = useRef<HTMLDivElement>(null);
+
   const [viewUser, setViewUser] = useState<User | null>(null);
 const [editUser, setEditUser] = useState<User | null>(null);
 const [editUserForm, setEditUserForm] = useState({ name: "", email: "", role: "" });
@@ -388,6 +390,9 @@ const [userSessionsLoading, setUserSessionsLoading] = useState(false);
       }
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setProfileMenuOpen(false);
+      }
+      if (openMenuRef.current && !openMenuRef.current.contains(e.target as Node)) {
+        setOpenMenuId(null);
       }
     };
     document.addEventListener("click", handler);
@@ -1162,6 +1167,7 @@ const [userSessionsLoading, setUserSessionsLoading] = useState(false);
                           <td style={{ padding: "12px 16px", fontSize: 13, color: t.textSecondary }}>{new Date(u.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</td>
                           <td style={{ padding: "12px 16px" }}><span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: t.successBg, color: t.success }}>Active</span></td>
                           <td style={{ padding: "12px 16px", fontSize: 18, color: t.textMuted, cursor: "pointer", position: "relative" }}>
+                            <div ref={openMenuId === u.id ? openMenuRef : null}>
                             <span onClick={() => setOpenMenuId(openMenuId === u.id ? null : u.id)}>···</span>
                             {openMenuId === u.id && (
                               <div style={{ position: "absolute", right: 16, top: "100%", background: t.surface, border: `1px solid ${t.border}`, borderRadius: 10, boxShadow: t.shadow, zIndex: 30, minWidth: 140, overflow: "hidden" }}>
@@ -1208,6 +1214,7 @@ const [userSessionsLoading, setUserSessionsLoading] = useState(false);
 ))}
                               </div>
                             )}
+                            </div>
                           </td>
                         </tr>
                       ))}

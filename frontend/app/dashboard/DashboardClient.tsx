@@ -527,6 +527,9 @@ const [profileSaving, setProfileSaving] = useState(false);
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setUserProfileOpen(false);
       }
+      if (analyticsRangeRef.current && !analyticsRangeRef.current.contains(e.target as Node)) {
+        setAnalyticsRangeOpen(false);
+      }
     };
     document.addEventListener("click", handler);
     return () => document.removeEventListener("click", handler);
@@ -1028,6 +1031,7 @@ Rules:
     return { ...cat, icon: Icon, sessions: sessions.length, avg, color: colors.color, bg: colors.bg };
   }).filter(c => c.sessions > 0).sort((a, b) => b.sessions - a.sessions);
 
+  const analyticsRangeRef = useRef<HTMLDivElement>(null);
   const [analyticsRange, setAnalyticsRange] = useState<"7" | "30" | "all">("7");
   const [analyticsRangeOpen, setAnalyticsRangeOpen] = useState(false);
   const RANGE_OPTIONS = [
@@ -2197,7 +2201,7 @@ Rules:
                     <h1 className="mb-1 text-2xl font-extrabold text-slate-900 dark:text-white">Analytics</h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400">Your performance overview across all sessions.</p>
                   </div>
-                  <div className="relative">
+                  <div ref={analyticsRangeRef} className="relative">
                     <button onClick={() => setAnalyticsRangeOpen(!analyticsRangeOpen)} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-[#1a1a2e]">
                       <Calendar size={14} className="text-slate-400" />
                       <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{RANGE_OPTIONS.find(o => o.value === analyticsRange)?.label}</span>
