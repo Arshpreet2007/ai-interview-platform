@@ -32,7 +32,7 @@ export default function ResumePage() {
       const token = localStorage.getItem("token");
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("REPLACE_API_URL/api/resume/upload", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/resume/upload", {
         method: "POST", headers: { Authorization: `Bearer ${token}` }, body: formData,
       });
       const data = await res.json();

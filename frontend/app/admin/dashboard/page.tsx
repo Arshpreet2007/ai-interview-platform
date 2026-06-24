@@ -121,7 +121,7 @@ function TicketTable({ getToken, t }: { getToken: () => string | null; t: ThemeT
 
   const fetchTickets = async () => {
     try {
-      const res = await fetch("REPLACE_API_URL/api/admin/tickets", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/tickets", {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (res.ok) setTickets(await res.json());
@@ -137,14 +137,14 @@ function TicketTable({ getToken, t }: { getToken: () => string | null; t: ThemeT
     if (!replyText.trim()) return;
     setSendingReply(ticketId);
     try {
-      const res = await fetch(`REPLACE_API_URL/api/admin/tickets/${ticketId}/reply`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/tickets/${ticketId}/reply`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify({ message: replyText.trim() }),
       });
       if (res.ok) {
         setReplyText("");
-        const refreshedRes = await fetch(`REPLACE_API_URL/api/admin/tickets`, {
+        const refreshedRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/tickets`, {
           headers: { Authorization: `Bearer ${getToken()}` },
         });
         if (refreshedRes.ok) {
@@ -159,13 +159,13 @@ function TicketTable({ getToken, t }: { getToken: () => string | null; t: ThemeT
   const handleStatusChange = async (ticketId: string, newStatus: string) => {
     setUpdatingStatus(ticketId);
     try {
-      const res = await fetch(`REPLACE_API_URL/api/admin/tickets/${ticketId}/status`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/tickets/${ticketId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify({ status: newStatus }),
       });
       if (res.ok) {
-        const refreshedRes = await fetch(`REPLACE_API_URL/api/admin/tickets`, {
+        const refreshedRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/tickets`, {
           headers: { Authorization: `Bearer ${getToken()}` },
         });
         if (refreshedRes.ok) {
@@ -419,7 +419,7 @@ export default function AdminDashboard() {
         );
         let ticketResults: Ticket[] = [];
         try {
-          const res = await fetch("REPLACE_API_URL/api/admin/tickets", {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/tickets", {
             headers: { Authorization: `Bearer ${token}` },
           });
           if (res.ok) {
@@ -474,7 +474,7 @@ export default function AdminDashboard() {
       if (!token) { router.push("/admin/login"); return; }
       const params = new URLSearchParams({ page: String(page), pageSize: String(USER_PAGE_SIZE) });
       if (searchTerm) params.set("search", searchTerm);
-      const res = await fetch(`REPLACE_API_URL/api/admin/users?${params}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/users?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
         signal,
       });
@@ -495,7 +495,7 @@ export default function AdminDashboard() {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch("REPLACE_API_URL/api/admin/categories", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/categories", {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (res.ok) setCategories(await res.json());
@@ -507,7 +507,7 @@ export default function AdminDashboard() {
     try {
       const params = new URLSearchParams({ page: String(page), pageSize: String(ACTIVITY_PAGE_SIZE) });
       if (type) params.set("type", type);
-      const res = await fetch(`REPLACE_API_URL/api/admin/activity-logs?${params}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/activity-logs?${params}`, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (res.ok) {
@@ -525,7 +525,7 @@ export default function AdminDashboard() {
       const params = new URLSearchParams();
       if (from) params.set("from", from);
       if (to) params.set("to", to);
-      const url = `REPLACE_API_URL/api/admin/stats${params.toString() ? `?${params}` : ""}`;
+      const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/stats${params.toString() ? `?${params}` : ""}`;
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setStats(await res.json());
     } catch (e) { console.error("fetchStats error", e); }
@@ -539,7 +539,7 @@ export default function AdminDashboard() {
       const params = new URLSearchParams();
       if (from) params.set("from", from);
       if (to) params.set("to", to);
-      const url = `REPLACE_API_URL/api/admin/analytics${params.toString() ? `?${params}` : ""}`;
+      const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/analytics${params.toString() ? `?${params}` : ""}`;
       const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) setAnalytics(await res.json());
     } catch {} finally { setAnalyticsLoading(false); }
@@ -550,10 +550,10 @@ export default function AdminDashboard() {
       const token = getToken();
       if (!token) return;
       const [activityRes, ticketRes] = await Promise.all([
-        fetch(`REPLACE_API_URL/api/admin/activity-logs?page=1&pageSize=10`, {
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/activity-logs?page=1&pageSize=10`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        fetch(`REPLACE_API_URL/api/admin/tickets`, {
+        fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/tickets`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -651,8 +651,8 @@ export default function AdminDashboard() {
     if (!categoryForm.name.trim()) { setCategoryError("Name is required"); return; }
     try {
       const url = editingCategory
-        ? `REPLACE_API_URL/api/admin/categories/${editingCategory.id}`
-        : "REPLACE_API_URL/api/admin/categories";
+        ? `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/categories/${editingCategory.id}`
+        : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/categories";
       const res = await fetch(url, {
         method: editingCategory ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
@@ -669,7 +669,7 @@ export default function AdminDashboard() {
   const deleteCategory = async (id: string) => {
     if (!confirm("Delete this category? This cannot be undone.")) return;
     try {
-      const res = await fetch(`REPLACE_API_URL/api/admin/categories/${id}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/admin/categories/${id}`, {
         method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (res.ok) fetchCategories();

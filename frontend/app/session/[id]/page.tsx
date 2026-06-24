@@ -52,7 +52,7 @@ export default function SessionPage() {
       try {
         const token = localStorage.getItem("token");
         const res = await fetch(
-          `REPLACE_API_URL/api/sessions/${sessionId}`,
+          `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/sessions/${sessionId}`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -89,7 +89,7 @@ export default function SessionPage() {
       const currentQuestion = session!.questions[currentIndex];
 
       const res = await fetch(
-        `REPLACE_API_URL/api/sessions/${sessionId}/answers`,
+        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/sessions/${sessionId}/answers`,
         {
           method: "POST",
           headers: {
