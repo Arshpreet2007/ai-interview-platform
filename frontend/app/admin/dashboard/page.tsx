@@ -774,7 +774,7 @@ export default function AdminDashboard() {
                       color: activeTab === item.id ? t.primary : t.textSecondary,
                       fontWeight: activeTab === item.id ? 600 : 500, fontSize: 14
                     }}>
-                    <span style={{ fontSize: 16 }}>{item.icon}</span>
+                    <LucideIcon name={item.icon} size={16} />
                     {sidebarOpen && item.label}
                   </button>
                 ))}
@@ -991,7 +991,7 @@ export default function AdminDashboard() {
                           <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0,
                             background: meta.bg, display: "flex", alignItems: "center",
                             justifyContent: "center", fontSize: 16 }}>
-                            {meta.icon}
+                            <LucideIcon name={meta.icon} size={16} />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <p style={{ fontSize: 13, fontWeight: 600, color: t.textPrimary, margin: "0 0 2px",
@@ -1045,7 +1045,7 @@ export default function AdminDashboard() {
                         style={{ padding: "10px 16px", fontSize: 13, fontWeight: 500, color: t.textBody, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
                         onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
                         onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                        <span>{item.icon}</span><span>{item.label}</span>
+                        <LucideIcon name={item.icon} size={16} /><span>{item.label}</span>
                       </div>
                     ))}
                   </div>
@@ -1101,15 +1101,15 @@ export default function AdminDashboard() {
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 }}>
                 {[
-                  { label: "Total Interviews", value: stats?.totalSessions ?? 0, growth: "12.5%", icon: "📋", iconBg: "#eef2ff" },
-                  { label: "Completed Interviews", value: stats?.completedSessions ?? 0, growth: "10.2%", icon: "✅", iconBg: "#ecfdf5" },
-                  { label: "Average Score", value: stats?.totalSessions ? `${Math.round((stats?.completedSessions / stats.totalSessions) * 100)}%` : "78%", growth: "6.3%", icon: "⭐", iconBg: "#fffbeb" },
-                  { label: "Active Users", value: stats?.totalUsers ?? 0, growth: "8.1%", icon: "📄", iconBg: "#eff6ff" },
+                  { label: "Total Interviews", value: stats?.totalSessions ?? 0, growth: "12.5%", icon: "ClipboardList", iconBg: "#eef2ff" },
+                  { label: "Completed Interviews", value: stats?.completedSessions ?? 0, growth: "10.2%", icon: "CheckCircle", iconBg: "#ecfdf5" },
+                  { label: "Average Score", value: stats?.totalSessions ? `${Math.round((stats?.completedSessions / stats.totalSessions) * 100)}%` : "78%", growth: "6.3%", icon: "Star", iconBg: "#fffbeb" },
+                  { label: "Active Users", value: stats?.totalUsers ?? 0, growth: "8.1%", icon: "Users", iconBg: "#eff6ff" },
                 ].map((card, i) => (
                   <div key={i} style={{ background: t.surface, borderRadius: 16, padding: "20px", border: `1px solid ${t.border}` }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
                       <p style={{ fontSize: 13, color: t.textSecondary, fontWeight: 500, margin: 0 }}>{card.label}</p>
-                      <div style={{ width: 40, height: 40, borderRadius: 10, background: card.iconBg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>{card.icon}</div>
+                      <div style={{ width: 40, height: 40, borderRadius: 10, background: card.iconBg, display: "flex", alignItems: "center", justifyContent: "center" }}><LucideIcon name={card.icon} size={20} /></div>
                     </div>
                     {loading ? <div style={{ height: 32, background: t.surfaceMuted, borderRadius: 8 }} /> : (
                       <>
@@ -1204,7 +1204,7 @@ export default function AdminDashboard() {
                       const meta = ACTIVITY_ICON[a.type] ?? { icon: "📌", bg: "#f3f4f6" };
                       return (
                         <div key={a.id} style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "flex-start" }}>
-                          <div style={{ width: 36, height: 36, borderRadius: 10, background: meta.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>{meta.icon}</div>
+                          <div style={{ width: 36, height: 36, borderRadius: 10, background: meta.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}><LucideIcon name={meta.icon} size={16} /></div>
                           <div style={{ flex: 1 }}>
                             <p style={{ fontSize: 13, fontWeight: 600, color: t.textPrimary, margin: "0 0 2px" }}>{a.title}</p>
                             <p style={{ fontSize: 12, color: t.textSecondary, margin: 0 }}>{a.description}</p>
@@ -1222,13 +1222,13 @@ export default function AdminDashboard() {
                 <h2 style={{ fontSize: 16, fontWeight: 700, color: t.textPrimary, margin: "0 0 20px" }}>Platform Summary</h2>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
                   {[
-                    { icon: "📋", iconBg: "#eef2ff", label: "Interviews Today", value: stats?.interviewsToday ?? 0, growth: stats?.interviewsTodayGrowth ?? 0 },
-                    { icon: "📅", iconBg: "#ecfdf5", label: "Scheduled Interviews", value: stats?.scheduledInterviews ?? 0, growth: stats?.scheduledGrowth ?? 0 },
-                    { icon: "📊", iconBg: "#fffbeb", label: "Completion Rate", value: `${stats?.completionRate ?? 0}%`, growth: stats?.completionRateGrowth ?? 0 },
-                    { icon: "⏱", iconBg: "#eff6ff", label: "Avg. Duration", value: `${stats?.avgDuration ?? 0} min`, growth: stats?.avgDurationGrowth ?? 0 },
+                    { icon: "ClipboardList", iconBg: "#eef2ff", label: "Interviews Today", value: stats?.interviewsToday ?? 0, growth: stats?.interviewsTodayGrowth ?? 0 },
+                    { icon: "Calendar", iconBg: "#ecfdf5", label: "Scheduled Interviews", value: stats?.scheduledInterviews ?? 0, growth: stats?.scheduledGrowth ?? 0 },
+                    { icon: "BarChart2", iconBg: "#fffbeb", label: "Completion Rate", value: `${stats?.completionRate ?? 0}%`, growth: stats?.completionRateGrowth ?? 0 },
+                    { icon: "Clock", iconBg: "#eff6ff", label: "Avg. Duration", value: `${stats?.avgDuration ?? 0} min`, growth: stats?.avgDurationGrowth ?? 0 },
                   ].map((s, i) => (
                     <div key={i} style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                      <div style={{ width: 44, height: 44, borderRadius: 12, background: s.iconBg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0 }}>{s.icon}</div>
+                      <div style={{ width: 44, height: 44, borderRadius: 12, background: s.iconBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><LucideIcon name={s.icon} size={20} /></div>
                       <div>
                         <p style={{ fontSize: 12, color: t.textSecondary, margin: "0 0 4px" }}>{s.label}</p>
                         <p style={{ fontSize: 18, fontWeight: 800, color: t.textPrimary, margin: 0 }}>{s.value} {s.growth !== 0 && <span style={{ fontSize: 12, color: t.success, fontWeight: 600 }}>↗ {s.growth}%</span>}</p>
@@ -1559,7 +1559,7 @@ export default function AdminDashboard() {
                       const meta = ACTIVITY_ICON[a.type] ?? { icon: "📌", bg: "#f3f4f6" };
                       return (
                         <div key={a.id} style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "flex-start" }}>
-                          <div style={{ width: 36, height: 36, borderRadius: 10, background: meta.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>{meta.icon}</div>
+                          <div style={{ width: 36, height: 36, borderRadius: 10, background: meta.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}><LucideIcon name={meta.icon} size={16} /></div>
                           <div style={{ flex: 1 }}>
                             <p style={{ fontSize: 13, fontWeight: 600, color: t.textPrimary, margin: "0 0 2px" }}>{a.title}</p>
                             <p style={{ fontSize: 12, color: t.textSecondary, margin: 0 }}>{a.description}</p>
@@ -1657,7 +1657,7 @@ export default function AdminDashboard() {
                         <div style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0,
                           background: meta.bg, display: "flex", alignItems: "center",
                           justifyContent: "center", fontSize: 18 }}>
-                          {meta.icon}
+                          <LucideIcon name={meta.icon} size={16} />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
