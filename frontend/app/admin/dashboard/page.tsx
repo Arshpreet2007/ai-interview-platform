@@ -1832,8 +1832,190 @@ const [userSessionsLoading, setUserSessionsLoading] = useState(false);
             </div>
           )}
 
-        </div>
+</div>
       </main>
+
+      {/* ── View Profile Modal ── */}
+      {viewUser && (
+        <div onClick={() => setViewUser(null)} style={{ position: "fixed", inset: 0, background: t.overlay, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: t.surface, borderRadius: 20, width: "100%", maxWidth: 620, maxHeight: "85vh", overflowY: "auto", border: `1px solid ${t.border}` }}>
+            <div style={{ padding: "20px 24px", borderBottom: `1px solid ${t.borderMuted}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h2 style={{ fontSize: 18, fontWeight: 800, color: t.textPrimary, margin: 0 }}>User Profile</h2>
+              <button onClick={() => setViewUser(null)} style={{ border: "none", background: "none", cursor: "pointer", color: t.textMuted }}><LucideIcon name="X" size={20} /></button>
+            </div>
+            <div style={{ padding: "20px 24px", borderBottom: `1px solid ${t.borderMuted}`, display: "flex", alignItems: "center", gap: 16 }}>
+              <div style={{ width: 56, height: 56, borderRadius: "50%", background: getColor(viewUser.name), display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 20, fontWeight: 800, flexShrink: 0 }}>
+                {viewUser.name.split(" ").map((n: string) => n[0]).join("").slice(0,2).toUpperCase()}
+              </div>
+              <div>
+                <p style={{ fontSize: 18, fontWeight: 700, color: t.textPrimary, margin: "0 0 4px" }}>{viewUser.name}</p>
+                <p style={{ fontSize: 13, color: t.textSecondary, margin: "0 0 6px" }}>{viewUser.email}</p>
+                <span style={{ fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: t.primaryBg, color: t.primary }}>{viewUser.role}</span>
+              </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, padding: "16px 24px", borderBottom: `1px solid ${t.borderMuted}` }}>
+              {[
+                { label: "Total Sessions", value: viewUser.sessions?.length ?? 0, icon: "ClipboardList", bg: "#eef2ff" },
+                { label: "Completed", value: viewUser.sessions?.filter(s => s.status === "completed").length ?? 0, icon: "CheckCircle", bg: "#ecfdf5" },
+                { label: "Avg Score", value: (() => { const sc = viewUser.sessions?.filter(s => s.score != null) ?? []; return sc.length ? `${Math.round(sc.reduce((a,b) => a+(b.score??0),0)/sc.length)}/10` : "—"; })(), icon: "Star", bg: "#fffbeb" },
+              ].map((stat, i) => (
+                <div key={i} style={{ background: t.surfaceAlt, borderRadius: 12, padding: "14px 16px", border: `1px solid ${t.borderMuted}` }}>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: stat.bg, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8 }}><LucideIcon name={stat.icon} size={16} /></div>
+                  <p style={{ fontSize: 12, color: t.textSecondary, margin: "0 0 4px" }}>{stat.label}</p>
+                  <p style={{ fontSize: 20, fontWeight: 800, color: t.textPrimary, margin: 0 }}>{stat.value}</p>
+                </div>
+              ))}
+            </div>
+            <div style={{ padding: "16px 24px", borderBottom: `1px solid ${t.borderMuted}`, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div style={{ background: t.surfaceAlt, borderRadius: 10, padding: "12px 14px" }}>
+                <p style={{ fontSize: 11, color: t.textMuted, margin: "0 0 4px" }}>Member Since</p>
+                <p style={{ fontSize: 14, fontWeight: 600, color: t.textPrimary, margin: 0 }}>{new Date(viewUser.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+              </div>
+              <div style={{ background: t.surfaceAlt, borderRadius: 10, padding: "12px 14px" }}>
+                <p style={{ fontSize: 11, color: t.textMuted, margin: "0 0 4px" }}>Resumes Uploaded</p>
+                <p style={{ fontSize: 14, fontWeight: 600, color: t.textPrimary, margin: 0 }}>{viewUser.resumes?.length ?? 0}</p>
+              </div>
+            </div>
+            <div style={{ padding: "16px 24px" }}>
+              <h3 style={{ fontSize: 15, fontWeight: 700, color: t.textPrimary, margin: "0 0 12px" }}>Interview History</h3>
+              {userSessionsLoading ? (
+                <div style={{ display: "grid", gap: 8 }}>{[1,2,3].map(i => <div key={i} style={{ height: 44, background: t.surfaceMuted, borderRadius: 8 }} />)}</div>
+              ) : userSessions.length === 0 ? (
+                <div style={{ padding: 24, textAlign: "center", color: t.textMuted, background: t.surfaceAlt, borderRadius: 12 }}><p style={{ margin: 0, fontSize: 13 }}>No sessions yet</p></div>
+              ) : userSessions.map((s) => (
+                <div key={s.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", background: t.surfaceAlt, borderRadius: 10, border: `1px solid ${t.borderMuted}`, marginBottom: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ width: 30, height: 30, borderRadius: 8, background: t.primaryBg, display: "flex", alignItems: "center", justifyContent: "center" }}><LucideIcon name="FileText" size={14} color={t.primary} /></div>
+                    <div>
+                      <p style={{ fontSize: 13, fontWeight: 600, color: t.textPrimary, margin: 0 }}>{s.category}</p>
+                      <p style={{ fontSize: 11, color: t.textMuted, margin: 0, textTransform: "capitalize" }}>{s.difficulty}</p>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: s.score != null ? (s.score >= 7 ? t.success : s.score >= 5 ? t.warning : t.danger) : t.textMuted }}>{s.score != null ? `${s.score}/10` : "—"}</span>
+                    <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 99, fontWeight: 600, background: s.status === "completed" ? t.successBg : t.surfaceMuted, color: s.status === "completed" ? t.success : t.textMuted }}>{s.status}</span>
+                    <span style={{ fontSize: 11, color: t.textMuted }}>{new Date(s.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Edit User Modal ── */}
+      {editUser && (
+        <div onClick={() => setEditUser(null)} style={{ position: "fixed", inset: 0, background: t.overlay, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: t.surface, borderRadius: 16, padding: 24, width: 420, border: `1px solid ${t.border}` }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 700, color: t.textPrimary, margin: 0 }}>Edit User</h2>
+              <button onClick={() => setEditUser(null)} style={{ border: "none", background: "none", cursor: "pointer", color: t.textMuted }}><LucideIcon name="X" size={18} /></button>
+            </div>
+            {[{ label: "Full Name", key: "name", type: "text" }, { label: "Email", key: "email", type: "email" }].map((field) => (
+              <div key={field.key} style={{ marginBottom: 14 }}>
+                <label style={{ fontSize: 12, fontWeight: 600, color: t.textSecondary, display: "block", marginBottom: 6 }}>{field.label}</label>
+                <input type={field.type} value={editUserForm[field.key as "name"|"email"]}
+                  onChange={(e) => setEditUserForm({ ...editUserForm, [field.key]: e.target.value })}
+                  style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surfaceAlt, color: t.textBody, fontSize: 14, outline: "none" }} />
+              </div>
+            ))}
+            <div style={{ marginBottom: 16 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: t.textSecondary, display: "block", marginBottom: 6 }}>Role</label>
+              <select value={editUserForm.role} onChange={(e) => setEditUserForm({ ...editUserForm, role: e.target.value })}
+                style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surfaceAlt, color: t.textBody, fontSize: 14, outline: "none" }}>
+                <option value="user">Candidate</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            {editUserError && <p style={{ fontSize: 12, color: t.danger, margin: "0 0 12px" }}>{editUserError}</p>}
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+              <button onClick={() => setEditUser(null)} style={{ padding: "9px 16px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surface, fontSize: 13, fontWeight: 600, color: t.textBody, cursor: "pointer" }}>Cancel</button>
+              <button disabled={editUserLoading}
+                onClick={async () => {
+                  setEditUserLoading(true); setEditUserError("");
+                  try {
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/admin/users/${editUser.id}`, {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+                      body: JSON.stringify(editUserForm),
+                    });
+                    if (!res.ok) { const e = await res.json(); throw new Error(e.message || "Failed"); }
+                    setEditUser(null); fetchUsers(userPage, search);
+                  } catch (e: any) { setEditUserError(e.message); }
+                  finally { setEditUserLoading(false); }
+                }}
+                style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: t.primary, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", opacity: editUserLoading ? 0.6 : 1 }}>
+                {editUserLoading ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Suspend User Modal ── */}
+      {suspendUser && (
+        <div onClick={() => setSuspendUser(null)} style={{ position: "fixed", inset: 0, background: t.overlay, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: t.surface, borderRadius: 16, padding: 24, width: 400, border: `1px solid ${t.border}` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: t.warningBg, display: "flex", alignItems: "center", justifyContent: "center" }}><LucideIcon name="AlertTriangle" size={22} color={t.warning} /></div>
+              <div>
+                <p style={{ fontSize: 15, fontWeight: 700, color: t.textPrimary, margin: 0 }}>Suspend User?</p>
+                <p style={{ fontSize: 13, color: t.textSecondary, margin: 0 }}>{suspendUser.name}</p>
+              </div>
+            </div>
+            <p style={{ fontSize: 13, color: t.textBody, lineHeight: 1.6, margin: "0 0 20px" }}>This will prevent <strong>{suspendUser.name}</strong> from accessing the platform.</p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+              <button onClick={() => setSuspendUser(null)} style={{ padding: "9px 16px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surface, fontSize: 13, fontWeight: 600, color: t.textBody, cursor: "pointer" }}>Cancel</button>
+              <button disabled={actionLoading}
+                onClick={async () => {
+                  setActionLoading(true);
+                  try {
+                    await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/admin/users/${suspendUser.id}/suspend`, {
+                      method: "PATCH", headers: { Authorization: `Bearer ${getToken()}` },
+                    });
+                    setSuspendUser(null); fetchUsers(userPage, search);
+                  } catch {} finally { setActionLoading(false); }
+                }}
+                style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: t.warning, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", opacity: actionLoading ? 0.6 : 1 }}>
+                {actionLoading ? "Suspending..." : "Yes, Suspend"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete User Modal ── */}
+      {deleteUser && (
+        <div onClick={() => setDeleteUser(null)} style={{ position: "fixed", inset: 0, background: t.overlay, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: t.surface, borderRadius: 16, padding: 24, width: 400, border: `1px solid ${t.border}` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: "#fee2e2", display: "flex", alignItems: "center", justifyContent: "center" }}><LucideIcon name="Trash2" size={22} color={t.danger} /></div>
+              <div>
+                <p style={{ fontSize: 15, fontWeight: 700, color: t.textPrimary, margin: 0 }}>Delete User?</p>
+                <p style={{ fontSize: 13, color: t.textSecondary, margin: 0 }}>{deleteUser.name}</p>
+              </div>
+            </div>
+            <p style={{ fontSize: 13, color: t.textBody, lineHeight: 1.6, margin: "0 0 20px" }}>This will <strong>permanently delete</strong> {deleteUser.name}&apos;s account. This cannot be undone.</p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+              <button onClick={() => setDeleteUser(null)} style={{ padding: "9px 16px", borderRadius: 10, border: `1px solid ${t.border}`, background: t.surface, fontSize: 13, fontWeight: 600, color: t.textBody, cursor: "pointer" }}>Cancel</button>
+              <button disabled={actionLoading}
+                onClick={async () => {
+                  setActionLoading(true);
+                  try {
+                    await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/admin/users/${deleteUser.id}`, {
+                      method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` },
+                    });
+                    setDeleteUser(null); fetchUsers(userPage, search);
+                  } catch {} finally { setActionLoading(false); }
+                }}
+                style={{ padding: "9px 16px", borderRadius: 10, border: "none", background: t.danger, color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", opacity: actionLoading ? 0.6 : 1 }}>
+                {actionLoading ? "Deleting..." : "Yes, Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
