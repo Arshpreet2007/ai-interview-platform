@@ -1,12 +1,45 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-const OLLAMA_URL = 'http://localhost:11434/api/generate';
+type OllamaResponse = {
+  response: string;
+};
+
+type GenerateQuestionsResponse = {
+  questions: Array<{ question: string; idealAnswer: string }>;
+};
+
+type EvaluateAnswerResponse = {
+  score: number;
+  breakdown: {
+    technicalCorrectness: number;
+    completeness: number;
+    clarityAndStructure: number;
+    depthAndExamples: number;
+  };
+  strengths: string[];
+  improvements: string[];
+  modelAnswer: string;
+};
+
 const MODEL = 'llama3.2';
 
 @Injectable()
 export class AiService {
+  private readonly logger = new Logger(AiService.name);
+
+  constructor(private readonly config: ConfigService) {}
+
   private async call(prompt: string): Promise<string> {
-    const response = await fetch(OLLAMA_URL, {
+    const ollamaUrl =
+      this.config.get<string>('OLLAMA_URL') ??
+      'http://localhost:11434/api/generate';
+
+    const response = await fetch(ollamaUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -18,12 +51,16 @@ export class AiService {
     });
 
     if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      this.logger.error(
+        `Ollama request failed. url=${ollamaUrl} status=${response.status} statusText=${response.statusText} body=${text}`,
+      );
       throw new InternalServerErrorException(
-        `Ollama error: ${response.statusText}`,
+        `Ollama request failed (status ${response.status})`,
       );
     }
 
-    const data = (await response.json()) as { response: string };
+    const data = (await response.json()) as OllamaResponse;
     return data.response;
   }
 
@@ -48,7 +85,18 @@ Return ONLY the JSON object, no explanation.`;
 
     try {
       const content = await this.call(prompt);
-      return JSON.parse(content);
+      try {
+        return JSON.parse(content) as {
+          skills: string[];
+          role: string;
+          level: string;
+          years: number;
+        };
+      } catch (e) {
+        this.logger.error(`Failed to parse resume structure JSON: ${content}`);
+
+        throw e;
+      }
     } catch {
       throw new InternalServerErrorException(
         'Failed to parse resume structure',
@@ -74,8 +122,14 @@ No explanation, only JSON.`;
 
     try {
       const content = await this.call(prompt);
-      const parsed = JSON.parse(content);
-      return parsed.questions ?? [];
+      try {
+        const parsed = JSON.parse(content) as GenerateQuestionsResponse;
+        return parsed.questions ?? [];
+      } catch (e) {
+        this.logger.error(`Failed to parse generateQuestions JSON: ${content}`);
+
+        throw e;
+      }
     } catch {
       throw new InternalServerErrorException('Failed to generate questions');
     }
@@ -141,7 +195,7 @@ No explanation, only JSON.`;
 
     try {
       const content = await this.call(prompt);
-      const parsed = JSON.parse(content);
+      const parsed = JSON.parse(content) as EvaluateAnswerResponse;
       // Clamp score to 0-10
       parsed.score = Math.min(10, Math.max(0, Math.round(parsed.score)));
       return parsed;
