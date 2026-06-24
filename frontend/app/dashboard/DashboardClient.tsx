@@ -728,7 +728,7 @@ Rules:
         roadmapSyncTimer[0] = setTimeout(async () => {
           try {
             const token = localStorage.getItem("token");
-            await fetch("http://localhost:3000/api/roadmaps/${activeRoadmapId}`, {
+            await fetch(`http://localhost:3000/api/roadmaps/${activeRoadmapId}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
               body: JSON.stringify({ completed: Array.from(next) }),
@@ -754,7 +754,7 @@ Rules:
   const deleteRoadmapFromHistory = async (id: string) => {
     try {
       const token = localStorage.getItem("token");
-      await fetch("http://localhost:3000/api/roadmaps/${id}`, {
+      await fetch(`http://localhost:3000/api/roadmaps/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -832,7 +832,7 @@ Rules:
         if (topicSessions.length === 0) return;
 
         const token = localStorage.getItem("token");
-        const res = await fetch("http://localhost:3000/api/sessions/${topicSessions[0].id}`, {
+        const res = await fetch(`http://localhost:3000/api/sessions/${topicSessions[0].id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 

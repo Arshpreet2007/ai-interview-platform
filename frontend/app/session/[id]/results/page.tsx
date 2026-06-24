@@ -32,7 +32,7 @@ export default function ResultsPage() {
     const fetchSession = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await fetch("http://localhost:3000/api/sessions/${sessionId}`, {
+        const res = await fetch(`http://localhost:3000/api/sessions/${sessionId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
