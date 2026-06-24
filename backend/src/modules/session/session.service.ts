@@ -17,6 +17,17 @@ export class SessionService {
   ) {}
 
   async create(userId: string, dto: CreateSessionDto) {
+    // Validate category dynamically from DB
+    const validCategories = await this.prisma.category.findMany({
+      where: { isActive: true },
+      select: { name: true },
+    });
+    const validNames = validCategories.map((c) => c.name);
+    if (validNames.length > 0 && !validNames.includes(dto.category)) {
+      throw new BadRequestException(
+        `category must be one of the following values: ${validNames.join(', ')}`,
+      );
+    }
     let resumeContext: { skills: string[]; role: string; level: string } = {
       skills: [],
       role: 'Software Engineer',
