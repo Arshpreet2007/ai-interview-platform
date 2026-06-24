@@ -1382,7 +1382,7 @@ Rules:
                               {globalSearchResults.sessions.map(s => (
                                 <div key={s.id} onClick={() => { setSearchQuery(s.category); setGlobalSearchOpen(false); handleTabChange("history"); }}
                                   className="px-4 py-2.5 flex items-center gap-3 cursor-pointer text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-[#22223a] border-b border-slate-100 dark:border-slate-800">
-                                  <span>📋</span>
+                                  <ClipboardList size={16} />
                                   <div className="flex-1 min-w-0">
                                     <span className="font-medium">{s.category}</span>
                                     <span className="ml-2 text-xs text-slate-400">{s.difficulty} · {s.score ? `${s.score}/10` : "—"}</span>
@@ -1433,7 +1433,7 @@ Rules:
                                   <span>
                                     {item.id === "feedback" ? "🤖" :
                                      item.id === "settings" ? "⚙️" :
-                                     item.id === "analytics" ? "📊" :
+                                     item.id === "analytics" ? <BarChart3 size={16} /> :
                                      item.id === "history" ? "🕒" :
                                      item.id === "practice" ? "🎤" :
                                      item.id === "roadmap" ? "🗺️" : "🏠"}
@@ -1816,7 +1816,7 @@ Rules:
 
                     {category && difficulty && (
                       <div className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-[13px] font-medium text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
-                        📋 <strong>{category}</strong> · <strong>{difficulty}</strong>{useResume ? " · Resume on" : ""} · 5 questions
+                        <ClipboardList size={14} style={{display:"inline",verticalAlign:"middle"}} /> <strong>{category}</strong> · <strong>{difficulty}</strong>{useResume ? " · Resume on" : ""} · 5 questions
                       </div>
                     )}
 
