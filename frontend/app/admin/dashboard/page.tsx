@@ -88,16 +88,6 @@ const LUCIDE_ICON_OPTIONS = [
   "Watch","Waves","Waypoints","Webcam","Webhook","Weight","Wheat",
   "Wifi","Wind","Wine","Wrench","X","Youtube","ZapOff","ZoomIn","ZoomOut",
 ];
-const [viewUser, setViewUser] = useState<User | null>(null);
-const [editUser, setEditUser] = useState<User | null>(null);
-const [editUserForm, setEditUserForm] = useState({ name: "", email: "", role: "" });
-const [editUserLoading, setEditUserLoading] = useState(false);
-const [editUserError, setEditUserError] = useState("");
-const [suspendUser, setSuspendUser] = useState<User | null>(null);
-const [deleteUser, setDeleteUser] = useState<User | null>(null);
-const [actionLoading, setActionLoading] = useState(false);
-const [userSessions, setUserSessions] = useState<{id:string;category:string;difficulty:string;status:string;score?:number;createdAt:string}[]>([]);
-const [userSessionsLoading, setUserSessionsLoading] = useState(false);
 function LucideIcon({ name, size = 18, color }: { name?: string; size?: number; color?: string }) {
   if (!name) return <span style={{ fontSize: size }}>🗂️</span>;
   const iconName = name.replace(/-./g, (m) => m[1].toUpperCase()).replace(/^[a-z]/, (c) => c.toUpperCase());
@@ -365,6 +355,16 @@ export default function AdminDashboard() {
   const profileRef = useRef<HTMLDivElement>(null);
 
   const notificationPollIntervalMs = 20000;
+  const [viewUser, setViewUser] = useState<User | null>(null);
+const [editUser, setEditUser] = useState<User | null>(null);
+const [editUserForm, setEditUserForm] = useState({ name: "", email: "", role: "" });
+const [editUserLoading, setEditUserLoading] = useState(false);
+const [editUserError, setEditUserError] = useState("");
+const [suspendUser, setSuspendUser] = useState<User | null>(null);
+const [deleteUser, setDeleteUser] = useState<User | null>(null);
+const [actionLoading, setActionLoading] = useState(false);
+const [userSessions, setUserSessions] = useState<{id:string;category:string;difficulty:string;status:string;score?:number;createdAt:string}[]>([]);
+const [userSessionsLoading, setUserSessionsLoading] = useState(false);
 
   const fromRef = useRef<HTMLInputElement>(null);
   const toRef = useRef<HTMLInputElement>(null);
