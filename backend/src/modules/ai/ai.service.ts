@@ -1,206 +1,117 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
-type OllamaResponse = {
-  response: string;
-};
-
-type GenerateQuestionsResponse = {
-  questions: Array<{ question: string; idealAnswer: string }>;
-};
-
-type EvaluateAnswerResponse = {
-  score: number;
-  breakdown: {
-    technicalCorrectness: number;
-    completeness: number;
-    clarityAndStructure: number;
-    depthAndExamples: number;
-  };
-  strengths: string[];
-  improvements: string[];
-  modelAnswer: string;
-};
-
-const MODEL = 'llama3.2';
+const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODEL = 'llama3-8b-8192';
 
 @Injectable()
 export class AiService {
-  private readonly logger = new Logger(AiService.name);
-
-  constructor(private readonly config: ConfigService) {}
-
   private async call(prompt: string): Promise<string> {
-    const ollamaUrl =
-      this.config.get<string>('OLLAMA_URL') ??
-      'http://localhost:11434/api/generate';
-
-    const response = await fetch(ollamaUrl, {
+    const response = await fetch(GROQ_API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      },
       body: JSON.stringify({
         model: MODEL,
-        prompt,
-        stream: false,
-        format: 'json',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.7,
       }),
     });
-
     if (!response.ok) {
-      const text = await response.text().catch(() => '');
-      this.logger.error(
-        `Ollama request failed. url=${ollamaUrl} status=${response.status} statusText=${response.statusText} body=${text}`,
-      );
-      throw new InternalServerErrorException(
-        `Ollama request failed (status ${response.status})`,
-      );
+      throw new InternalServerErrorException(`Groq error: ${response.statusText}`);
     }
-
-    const data = (await response.json()) as OllamaResponse;
-    return data.response;
+    const data = await response.json() as { choices: { message: { content: string } }[] };
+    return data.choices[0].message.content;
   }
 
-  // --- Touchpoint 1: Resume structuring ---
-  async structureResume(rawText: string): Promise<{
-    skills: string[];
-    role: string;
-    level: string;
-    years: number;
-  }> {
+  async structureResume(rawText: string): Promise<{ skills: string[]; role: string; level: string; years: number }> {
     const truncated = rawText.slice(0, 6000);
     const prompt = `You are a resume parser. Extract structured data from the resume text below and return ONLY valid JSON with these fields:
 - skills: array of strings (technical and soft skills, max 20)
 - role: string (most recent or target job title)
 - level: string (one of: "junior", "mid", "senior", "lead", "executive")
 - years: number (total years of professional experience, 0 if unclear)
-
 Resume:
 ${truncated}
-
-Return ONLY the JSON object, no explanation.`;
-
+Return ONLY the JSON object, no explanation, no markdown.`;
     try {
       const content = await this.call(prompt);
-      try {
-        return JSON.parse(content) as {
-          skills: string[];
-          role: string;
-          level: string;
-          years: number;
-        };
-      } catch (e) {
-        this.logger.error(`Failed to parse resume structure JSON: ${content}`);
-
-        throw e;
-      }
+      const clean = content.replace(/```json|```/g, '').trim();
+      return JSON.parse(clean);
     } catch {
-      throw new InternalServerErrorException(
-        'Failed to parse resume structure',
-      );
+      throw new InternalServerErrorException('Failed to parse resume structure');
     }
   }
 
-  // --- Touchpoint 2: Question generation ---
-  async generateQuestions(
-    category: string,
-    difficulty: string,
-    resumeContext: { skills: string[]; role: string; level: string },
-  ): Promise<{ question: string; idealAnswer: string }[]> {
+  async generateQuestions(category: string, difficulty: string, resumeContext: { skills: string[]; role: string; level: string }): Promise<{ question: string; idealAnswer: string }[]> {
     const prompt = `You are an expert technical interviewer. Generate EXACTLY 5 ${difficulty} ${category} interview questions for a ${resumeContext.level} ${resumeContext.role}.
 Candidate skills: ${resumeContext.skills.slice(0, 10).join(', ')}.
-
-You MUST return exactly 5 questions, no more, no less.
-
-Return ONLY valid JSON in this exact shape:
-{ "questions": [ { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" } ] }
-
-No explanation, only JSON.`;
-
+Return ONLY valid JSON in this exact shape, no markdown, no explanation:
+{ "questions": [ { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" }, { "question": "string", "idealAnswer": "string" } ] }`;
     try {
       const content = await this.call(prompt);
-      try {
-        const parsed = JSON.parse(content) as GenerateQuestionsResponse;
-        return parsed.questions ?? [];
-      } catch (e) {
-        this.logger.error(`Failed to parse generateQuestions JSON: ${content}`);
-
-        throw e;
-      }
+      const clean = content.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(clean);
+      return parsed.questions ?? [];
     } catch {
       throw new InternalServerErrorException('Failed to generate questions');
     }
   }
 
-  // --- Touchpoint 3: Answer evaluation ---
-  async evaluateAnswer(
-    question: string,
-    idealAnswer: string,
-    userAnswer: string,
-    category: string,
-  ): Promise<{
-    score: number;
-    breakdown: {
-      technicalCorrectness: number;
-      completeness: number;
-      clarityAndStructure: number;
-      depthAndExamples: number;
-    };
-    strengths: string[];
-    improvements: string[];
-    modelAnswer: string;
-  }> {
+  async evaluateAnswer(question: string, idealAnswer: string, userAnswer: string, category: string): Promise<{ score: number; breakdown: { technicalCorrectness: number; completeness: number; clarityAndStructure: number; depthAndExamples: number }; strengths: string[]; improvements: string[]; modelAnswer: string }> {
     const isHR = category === 'HR';
-
     const rubric = isHR
-      ? `Score using this rubric (total 10 points):
-- relevance (4 points, 40%): Is the answer relevant to the question?
-- starStructure (3 points, 30%): Does it follow Situation, Task, Action, Result?
-- communication (2 points, 20%): Is it clear and well-communicated?
-- specificity (1 point, 10%): Are specific examples or details given?`
-      : `Score using this rubric (total 10 points):
-- technicalCorrectness (4 points, 40%): Is the answer factually correct?
-- completeness (3 points, 30%): Are all key points covered?
-- clarityAndStructure (2 points, 20%): Is it well-organised and easy to follow?
-- depthAndExamples (1 point, 10%): Are concrete examples or deeper insight provided?`;
-
+      ? `Score using this rubric (total 10 points):\n- relevance (4 points)\n- starStructure (3 points)\n- communication (2 points)\n- specificity (1 point)`
+      : `Score using this rubric (total 10 points):\n- technicalCorrectness (4 points)\n- completeness (3 points)\n- clarityAndStructure (2 points)\n- depthAndExamples (1 point)`;
     const prompt = `You are an expert interview coach evaluating a candidate's answer.
-
 Question: ${question}
-
 Ideal answer: ${idealAnswer}
-
 Candidate's answer: ${userAnswer}
-
 ${rubric}
-
-Return ONLY valid JSON with this exact shape:
-{
-  "score": <weighted sum out of 10, integer>,
-  "breakdown": {
-    "technicalCorrectness": <0-4>,
-    "completeness": <0-3>,
-    "clarityAndStructure": <0-2>,
-    "depthAndExamples": <0-1>
-  },
-  "strengths": ["<what they did well>", "<max 3 items>"],
-  "improvements": ["<how to improve>", "<max 3 items>"],
-  "modelAnswer": "<concise ideal answer in 2-3 sentences>"
-}
-
-No explanation, only JSON.`;
-
+Return ONLY valid JSON, no markdown:
+{ "score": number, "breakdown": { "technicalCorrectness": number, "completeness": number, "clarityAndStructure": number, "depthAndExamples": number }, "strengths": ["string"], "improvements": ["string"], "modelAnswer": "string" }`;
     try {
       const content = await this.call(prompt);
-      const parsed = JSON.parse(content) as EvaluateAnswerResponse;
-      // Clamp score to 0-10
-      parsed.score = Math.min(10, Math.max(0, Math.round(parsed.score)));
-      return parsed;
+      const clean = content.replace(/```json|```/g, '').trim();
+      return JSON.parse(clean);
     } catch {
       throw new InternalServerErrorException('Failed to evaluate answer');
     }
+  }
+
+  async generateRoadmap(topic: string): Promise<object> {
+    const prompt = `Create a detailed learning roadmap for: ${topic}
+Return ONLY valid JSON, no markdown:
+{ "title": "string", "description": "string", "stages": [ { "title": "string", "duration": "string", "topics": ["string"] } ] }`;
+    try {
+      const content = await this.call(prompt);
+      const clean = content.replace(/```json|```/g, '').trim();
+      return JSON.parse(clean);
+    } catch {
+      throw new InternalServerErrorException('Failed to generate roadmap');
+    }
+  }
+
+  async chat(message: string, history: { role: string; content: string }[]): Promise<string> {
+    const response = await fetch(GROQ_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: 'system', content: 'You are a helpful AI assistant for an interview preparation platform.' },
+          ...history,
+          { role: 'user', content: message },
+        ],
+        temperature: 0.7,
+      }),
+    });
+    if (!response.ok) throw new InternalServerErrorException('Chat failed');
+    const data = await response.json() as { choices: { message: { content: string } }[] };
+    return data.choices[0].message.content;
   }
 }
