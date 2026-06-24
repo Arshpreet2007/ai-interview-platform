@@ -677,25 +677,19 @@ Rules:
 - Order levels logically: beginner -> intermediate -> advanced as the spine progresses.
 - Output raw JSON only, starting with { and ending with }.`;
 
-      const res = await fetch("http://localhost:11434/api/generate", {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "llama3.2",
-          prompt,
-          stream: false,
-          format: "json",
+          model: "llama-3.3-70b-versatile",
+          messages: [{ role: "user", content: prompt }],
+          temperature: 0.7,
         }),
       });
 
-      if (!res.ok) {
-        if (res.status === 404) {
-          throw new Error(`Ollama returned 404 — model "llama3.2" not found. Run "ollama pull llama3.2" or update the model name in code.`);
-        }
-        throw new Error(`Ollama request failed (${res.status}). Is Ollama running on localhost:11434?`);
-      }
-      const ollamaData = await res.json();
-      const raw: string = ollamaData.response ?? "";
+      if (!res.ok) throw new Error(`Groq request failed (${res.status})`);
+      const groqData = await res.json();
+      const raw: string = groqData.choices[0].message.content ?? "";
 
       const jsonStart = raw.indexOf("{");
       const jsonEnd = raw.lastIndexOf("}");
