@@ -486,4 +486,34 @@ export class AdminService {
     if (!user) throw new NotFoundException('User not found');
     return user;
   }
+  async updateUser(id: string, data: { name?: string; email?: string; role?: string }) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    return this.prisma.user.update({
+      where: { id },
+      data: {
+        ...(data.name && { name: data.name }),
+        ...(data.email && { email: data.email }),
+        ...(data.role && { role: data.role }),
+      },
+      select: { id: true, name: true, email: true, role: true, createdAt: true },
+    });
+  }
+  
+  async suspendUser(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    return this.prisma.user.update({
+      where: { id },
+      data: { role: 'suspended' },
+      select: { id: true, name: true, email: true, role: true },
+    });
+  }
+  
+  async deleteUser(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    await this.prisma.user.delete({ where: { id } });
+    return { success: true, message: 'User deleted successfully' };
+  }
 }
