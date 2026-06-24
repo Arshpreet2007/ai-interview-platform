@@ -17,7 +17,7 @@ import {
   TestTube, GitBranch, Kanban, GitGraph, Boxes, Puzzle, FunctionSquare,
   Monitor, Link, Eye, Code2, Lightbulb, BrainCircuit, Crown, Clock, Leaf,
   Gem, Smartphone, Palette, FileCode, BarChart3 as BarChart3Icon,
-  ChevronLeft, // ← added for pagination
+  ChevronLeft, ClipboardList, // ← added for pagination
   Menu, // ← added for mobile hamburger
 } from "lucide-react";
 
