@@ -143,4 +143,26 @@ async getUserDetail(@Req() req: any, @Param('id') id: string) {
   this.assertAdmin(req);
   return this.adminService.getUserDetail(id);
 }
+@Patch('users/:id')
+async updateUser(
+  @Req() req: any,
+  @Param('id') id: string,
+  @Body() body: { name?: string; email?: string; role?: string; status?: string },
+) {
+  this.assertAdmin(req);
+  return this.adminService.updateUser(id, body);
+}
+
+@Patch('users/:id/suspend')
+async suspendUser(@Req() req: any, @Param('id') id: string) {
+  this.assertAdmin(req);
+  return this.adminService.suspendUser(id);
+}
+
+@Delete('users/:id')
+async deleteUser(@Req() req: any, @Param('id') id: string) {
+  this.assertAdmin(req);
+  return this.adminService.deleteUser(id);
+}
+
 }
