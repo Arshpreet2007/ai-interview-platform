@@ -571,13 +571,16 @@ const [profileSaving, setProfileSaving] = useState(false);
         });
         if (res.ok) {
           const data = await res.json();
-          const name = data.name || data.email?.split("@")[0] || "User";
-          const email = data.email || "";
-          setUserData({ name, email, createdAt: data.createdAt });
+          console.log("🔍 Profile API response:", data); // ← ADD THIS
+          const name = data.name || data.username || data.fullName || data.email?.split("@")[0] || "User";
+          const email = data.email || data.emailAddress || "";
+          setUserData({ name, email, createdAt: data.createdAt || data.created_at });
           setProfileName(name);
           setProfileEmail(email);
         }
-      } catch {}
+      } catch (e) {
+        console.error("fetchUser error:", e);
+      }
     };
     fetchUser();
   }, []);
