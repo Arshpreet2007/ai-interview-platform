@@ -683,16 +683,16 @@ export default function AdminDashboard() {
     {
       label: "MAIN",
       items: [
-        { id: "dashboard", label: "Dashboard", icon: "⊞" },
-        { id: "users", label: "Users", icon: "👥" },
-        { id: "analytics", label: "Analytics", icon: "📊" },
-        { id: "categories", label: "Categories", icon: "🗂️" },
-        { id: "activity-logs", label: "Activity Logs", icon: "🕒" },
-        { id: "notifications", label: "Notifications", icon: "🔔" },
-        { id: "tickets", label: "Tickets", icon: "🎫" },
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "users", label: "Users", icon: "Users" },
+        { id: "analytics", label: "Analytics", icon: "BarChart2" },
+        { id: "categories", label: "Categories", icon: "FolderOpen" },
+        { id: "activity-logs", label: "Activity Logs", icon: "Activity" },
+        { id: "notifications", label: "Notifications", icon: "Bell" },
+        { id: "tickets", label: "Tickets", icon: "Ticket" },
       ],
     },
-    { label: "SETTINGS", items: [{ id: "settings", label: "Settings", icon: "⚙️" }] },
+    { label: "SETTINGS", items: [{ id: "settings", label: "Settings", icon: "Settings" }] },
   ];
 
   const topTopics = categories
@@ -1040,7 +1040,7 @@ export default function AdminDashboard() {
                     <p style={{ fontSize: 12, color: t.textSecondary, margin: 0 }}>admin@example.com</p>
                   </div>
                   <div>
-                    {[{ label: "Profile", icon: "👤" }, { label: "Account Settings", icon: "⚙️" }, { label: "Notifications", icon: "🔔" }].map((item) => (
+                    {[{ label: "Profile", icon: "User" }, { label: "Account Settings", icon: "Settings" }, { label: "Notifications", icon: "Bell" }].map((item) => (
                       <div key={item.label} onClick={() => { setActiveTab("settings"); setProfileMenuOpen(false); }}
                         style={{ padding: "10px 16px", fontSize: 13, fontWeight: 500, color: t.textBody, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
                         onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
