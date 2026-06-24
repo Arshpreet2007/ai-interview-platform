@@ -15,10 +15,10 @@ interface Analytics {
 }
 
 const ACTIVITY_ICON: Record<string, { icon: string; bg: string }> = {
-  user_registered: { icon: "👤", bg: "#eef2ff" },
-  interview_completed: { icon: "✅", bg: "#ecfdf5" },
-  feedback_submitted: { icon: "⭐", bg: "#fffbeb" },
-  interview_scheduled: { icon: "📅", bg: "#eff6ff" },
+  user_registered: { icon: "UserPlus", bg: "#eef2ff" },
+  interview_completed: { icon: "CheckCircle", bg: "#ecfdf5" },
+  feedback_submitted: { icon: "Star", bg: "#fffbeb" },
+  interview_scheduled: { icon: "Calendar", bg: "#eff6ff" },
 };
 
 const CATEGORY_ICON_MAP: Record<string, string> = {
@@ -54,10 +54,10 @@ const LUCIDE_ICON_OPTIONS = [
   "FileJson","FileTerminal","FileText","Globe","Layers","LayoutDashboard","Lightbulb",
   "Link","MessageCircle","MessageSquare","Monitor","Network","Palette","Puzzle",
   "Server","Shield","Sigma","Smartphone","Star","TestTube","TrendingUp",
-  "Users","Zap","Atom","BarChart3","Book","Boxes","Building2","Clock","Cloud",
-  "Container","Cpu","Crown","Dna","Eye","FlaskConical","FunctionSquare","Gem",
+  "Users","Zap","Atom","BarChart3","Bell","BellOff","Book","Boxes","Building2","Calendar","Clock","Cloud",
+  "Container","Cpu","Crown","Dna","Eye","FlaskConical","FolderOpen","FunctionSquare","Gem",
   "GitBranch","GitFork","GitGraph","Kanban","Leaf","Api","Award","BadgeCheck",
-  "BookMarked","Bot","Brackets","Bug","Calculator","Calendar","CheckCircle",
+  "BookMarked","Bot","Brackets","Bug","Calculator","CheckCircle",
   "ClipboardList","Compass","Copy","Crosshair","Cuboid","Disc3","Download",
   "Earth","Equal","Fingerprint","Flag","FlaskRound","GanttChart","Gauge",
   "GraduationCap","Grid3x3","Group","Headphones","Heart","HelpCircle","History",
@@ -711,11 +711,11 @@ export default function AdminDashboard() {
     }, []);
 
   const notifIconMap: Record<string, { icon: string; bg: string }> = {
-    user_registered:     { icon: "👤", bg: "#eef2ff" },
-    interview_completed: { icon: "✅", bg: "#ecfdf5" },
-    feedback_submitted:  { icon: "⭐", bg: "#fffbeb" },
-    interview_scheduled: { icon: "📅", bg: "#eff6ff" },
-    ticket:              { icon: "🎫", bg: "#fdf4ff" },
+    user_registered:     { icon: "UserPlus", bg: "#eef2ff" },
+    interview_completed: { icon: "CheckCircle", bg: "#ecfdf5" },
+    feedback_submitted:  { icon: "Star", bg: "#fffbeb" },
+    interview_scheduled: { icon: "Calendar", bg: "#eff6ff" },
+    ticket:              { icon: "Ticket", bg: "#fdf4ff" },
   };
 
   const unreadCount = notifications.filter(n => !readIds.has(n.id)).length;
@@ -745,8 +745,8 @@ export default function AdminDashboard() {
         }}>
           <div style={{ padding: "20px 12px", borderBottom: `1px solid ${t.borderMuted}` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: sidebarOpen ? "flex-start" : "center" }}>
-              <div style={{ width: 36, height: 36, borderRadius: 10, background: "linear-gradient(135deg, #6366f1, #8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>
-                💬
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: "linear-gradient(135deg, #6366f1, #8b5cf6)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <LucideIcon name="MessageCircle" size={18} color="#fff" />
               </div>
               {sidebarOpen && (
                 <div>
@@ -790,7 +790,7 @@ export default function AdminDashboard() {
                 justifyContent: sidebarOpen ? "flex-start" : "center",
                 background: "transparent", color: t.textSecondary, fontSize: 14, fontWeight: 500, whiteSpace: "nowrap"
               }}>
-              <span>🚪</span>{sidebarOpen && " Log out"}
+              <LucideIcon name="LogOut" size={16} />{sidebarOpen && " Log out"}
             </button>
           </div>
         </aside>
@@ -810,12 +810,14 @@ export default function AdminDashboard() {
           {/* LEFT side */}
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <button onClick={() => setSidebarOpen(!sidebarOpen)}
-              style={{ border: "none", background: "none", cursor: "pointer", color: t.textSecondary, fontSize: 20 }}>☰</button>
+              style={{ border: "none", background: "none", cursor: "pointer", color: t.textSecondary, display: "flex", alignItems: "center" }}>
+              <LucideIcon name="Menu" size={20} color={t.textSecondary} />
+            </button>
 
             {/* Search */}
             <div ref={searchContainerRef} style={{ position: "relative", width: 700 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, background: t.surfaceAlt, border: `1px solid ${t.border}`, borderRadius: 12, padding: "10px 18px", width: "100%", maxWidth: 700 }}>
-                <span style={{ color: t.textMuted }}>🔍</span>
+                <LucideIcon name="Search" size={16} color={t.textMuted} />
                 <input
                   value={search}
                   onChange={e => {
@@ -830,10 +832,10 @@ export default function AdminDashboard() {
                   style={{ border: "none", background: "none", outline: "none", fontSize: 15, color: t.textBody, width: "100%", fontWeight: 500 }}
                 />
                 {search && (
-                  <button onClick={() => { setSearch(""); setGlobalSearchOpen(false); setGlobalSearchResults({ users: [], tickets: [], categories: [], activities: [] }); }}
-                    style={{ border: "none", background: "none", cursor: "pointer", color: t.textMuted, fontSize: 16, padding: 0, display: "flex", alignItems: "center" }}>
-                    ✕
-                  </button>
+                    <button onClick={() => { setSearch(""); setGlobalSearchOpen(false); setGlobalSearchResults({ users: [], tickets: [], categories: [], activities: [] }); }}
+                      style={{ border: "none", background: "none", cursor: "pointer", color: t.textMuted, padding: 0, display: "flex", alignItems: "center" }}>
+                      <LucideIcon name="X" size={16} color={t.textMuted} />
+                    </button>
                 )}
               </div>
               {globalSearchOpen && (
@@ -917,7 +919,7 @@ export default function AdminDashboard() {
               style={{ display: "flex", alignItems: "center", gap: 6, border: `1px solid ${t.border}`,
                 background: t.surfaceAlt, color: t.textSecondary, borderRadius: 99,
                 padding: "6px 12px", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-              <span>{darkMode ? "🌙" : "☀️"}</span>
+              {darkMode ? <LucideIcon name="Moon" size={16} color={t.textSecondary} /> : <LucideIcon name="Sun" size={16} color={t.textSecondary} />}
               {darkMode ? "Dark" : "Light"}
             </button>
 
@@ -930,7 +932,7 @@ export default function AdminDashboard() {
                   borderRadius: "50%", width: 38, height: 38, display: "flex", alignItems: "center",
                   justifyContent: "center", cursor: "pointer", fontSize: 18 }}
               >
-                🔔
+                <LucideIcon name="Bell" size={18} color={t.textSecondary} />
                 {unreadCount > 0 && (
                   <span style={{ position: "absolute", top: 4, right: 4, width: 8, height: 8,
                     borderRadius: "50%", background: "#ef4444", border: `2px solid ${t.surface}` }} />
@@ -1054,7 +1056,7 @@ export default function AdminDashboard() {
                       style={{ padding: "10px 16px", fontSize: 13, fontWeight: 500, color: t.danger, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
                       onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
                       onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>
-                      <span>🚪</span><span>Log out</span>
+                      <LucideIcon name="LogOut" size={16} color={t.danger} /><span>Log out</span>
                     </div>
                   </div>
                 </div>
