@@ -83,17 +83,17 @@ Assistant:`;
 
     let aiResponse: string;
     try {
-      const ollamaRes = await fetch('http://localhost:11434/api/generate', {
+      const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
         body: JSON.stringify({
-          model: 'llama3.2',
-          prompt,
-          stream: false,
+          model: 'llama-3.3-70b-versatile',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7,
         }),
       });
-      const data = (await ollamaRes.json()) as { response: string };
-      aiResponse = data.response.trim();
+      const data = (await groqRes.json()) as { choices: { message: { content: string } }[] };
+      aiResponse = data.choices[0].message.content.trim();
     } catch {
       aiResponse =
         "I'm sorry, I'm having trouble connecting to my AI service right now. Please try again later.";
