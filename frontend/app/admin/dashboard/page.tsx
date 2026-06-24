@@ -1042,8 +1042,8 @@ export default function AdminDashboard() {
                     <p style={{ fontSize: 12, color: t.textSecondary, margin: 0 }}>admin@example.com</p>
                   </div>
                   <div>
-                    {[{ label: "Profile", icon: "User" }, { label: "Account Settings", icon: "Settings" }, { label: "Notifications", icon: "Bell" }].map((item) => (
-                      <div key={item.label} onClick={() => { setActiveTab("settings"); setProfileMenuOpen(false); }}
+                    {[{ label: "Profile", icon: "User", tab: "settings" }, { label: "Account Settings", icon: "Settings", tab: "settings" }, { label: "Notifications", icon: "Bell", tab: "notifications" }].map((item) => (
+                      <div key={item.label} onClick={() => { setActiveTab(item.tab); setProfileMenuOpen(false); }}
                         style={{ padding: "10px 16px", fontSize: 13, fontWeight: 500, color: t.textBody, display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}
                         onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceAlt)}
                         onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}>

@@ -6,7 +6,7 @@ import { useLanguage } from "../context/LanguageContext";
 import {
   LayoutGrid, Mic, History as HistoryIcon, BarChart3, FileText, Settings,
   Upload, LogOut, MessageSquare, Search, Atom, Hexagon, Network, Database,
-  FileCode2, FileType2, CircuitBoard, Infinity as InfinityIcon, Users,
+  FileCode2, FileType2, CircuitBoard, Infinity as InfinityIcon, Users, User,
   ArrowRight, Moon, Sun, Bell, ChevronRight, Trophy, CheckCircle, Zap,
   MessageCircle, ArrowUpRight, ArrowDownRight, BookOpen,
   Sparkles, TrendingUp, Target, Smile, Meh, Check,
@@ -578,7 +578,7 @@ export default function DashboardPage() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [settings, setSettings_] = useState({ emailNotifs: true, sessionReminders: false, language: "English" });
 
-  const [settingsTab, setSettingsTab] = useState<"general" | "email" | "language" | "support" | "tickets">("general");
+  const [settingsTab, setSettingsTab] = useState<"profile" | "general" | "email" | "language" | "support" | "tickets">("profile");
 
   const [newEmail, setNewEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -2330,6 +2330,7 @@ Rules:
 
                 <div className="mb-6 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-[#1a1a2e]">
                   {[
+                    { id: "profile" as const, label: "Profile", icon: User },
                     { id: "general" as const, label: "General", icon: Settings },
                     { id: "email" as const, label: "Email", icon: Mail },
                     { id: "language" as const, label: "Language", icon: Globe },
@@ -2354,6 +2355,47 @@ Rules:
                     );
                   })}
                 </div>
+
+                {settingsTab === "profile" && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#1a1a2e]">
+                    <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-slate-700">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 text-xl font-bold text-white shadow-lg">
+                        {userData?.name?.charAt(0)?.toUpperCase() || "U"}
+                      </div>
+                      <div>
+                        <h2 className="text-[17px] font-bold text-slate-900 dark:text-white">{userData?.name || "User"}</h2>
+                        <p className="text-sm text-slate-400">{userData?.email || ""}</p>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Full Name</label>
+                        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
+                          <User size={16} className="text-slate-400" />
+                          <input
+                            defaultValue={userData?.name || ""}
+                            placeholder="Enter your name"
+                            className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
+                        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-[#22223a]">
+                          <Mail size={16} className="text-slate-400" />
+                          <input
+                            defaultValue={userData?.email || ""}
+                            placeholder="Enter your email"
+                            className="w-full border-none bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+                          />
+                        </div>
+                      </div>
+                      <button className="rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/35 transition-all hover:-translate-y-0.5">
+                        Save Changes
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {settingsTab === "general" && (
                   <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#1a1a2e]">
