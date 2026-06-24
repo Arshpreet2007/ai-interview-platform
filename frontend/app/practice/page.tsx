@@ -176,7 +176,7 @@ export default function PracticePage() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/categories");
+        const res = await fetch("http://localhost:3000/api/categories");
         if (res.ok) {
           const data = await res.json();
           setCategories(data);
@@ -197,7 +197,7 @@ export default function PracticePage() {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:3000/api/sessions", {
+      const res = await fetch("http://localhost:3000/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ category, difficulty, useResume }),

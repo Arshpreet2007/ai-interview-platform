@@ -466,7 +466,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`http://localhost:3000/api/categories");
+        const res = await fetch("http://localhost:3000/api/categories");
         if (res.ok) {
           const data = await res.json();
           setCategories(data);
@@ -533,7 +533,7 @@ export default function DashboardPage() {
     setNotifLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:3000/api/notifications", {
+      const res = await fetch("http://localhost:3000/api/notifications", {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -563,7 +563,7 @@ export default function DashboardPage() {
       try {
         const token = localStorage.getItem("token");
         if (!token) return;
-        const res = await fetch(`http://localhost:3000/api/auth/profile", {
+        const res = await fetch("http://localhost:3000/api/auth/profile", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
@@ -619,7 +619,7 @@ export default function DashboardPage() {
     const fetchRoadmaps = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await fetch(`http://localhost:3000/api/roadmaps", {
+        const res = await fetch("http://localhost:3000/api/roadmaps", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
@@ -698,7 +698,7 @@ Rules:
 
       try {
         const token = localStorage.getItem("token");
-        const saveRes = await fetch(`http://localhost:3000/api/roadmaps", {
+        const saveRes = await fetch("http://localhost:3000/api/roadmaps", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           body: JSON.stringify({ topic: parsed.topic, data: parsed, completed: [] }),
@@ -728,7 +728,7 @@ Rules:
         roadmapSyncTimer[0] = setTimeout(async () => {
           try {
             const token = localStorage.getItem("token");
-            await fetch(`http://localhost:3000/api/roadmaps/${activeRoadmapId}`, {
+            await fetch("http://localhost:3000/api/roadmaps/${activeRoadmapId}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
               body: JSON.stringify({ completed: Array.from(next) }),
@@ -754,7 +754,7 @@ Rules:
   const deleteRoadmapFromHistory = async (id: string) => {
     try {
       const token = localStorage.getItem("token");
-      await fetch(`http://localhost:3000/api/roadmaps/${id}`, {
+      await fetch("http://localhost:3000/api/roadmaps/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -771,7 +771,7 @@ Rules:
     const fetchTickets = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await fetch(`http://localhost:3000/api/tickets", {
+        const res = await fetch("http://localhost:3000/api/tickets", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
@@ -787,7 +787,7 @@ Rules:
     const fetchHistory = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await fetch(`http://localhost:3000/api/sessions", { headers: { Authorization: `Bearer ${token}` } });
+        const res = await fetch("http://localhost:3000/api/sessions", { headers: { Authorization: `Bearer ${token}` } });
         const data = await res.json();
         if (res.ok) setHistory(data);
       } catch {} finally { setHistoryLoading(false); }
@@ -832,7 +832,7 @@ Rules:
         if (topicSessions.length === 0) return;
 
         const token = localStorage.getItem("token");
-        const res = await fetch(`http://localhost:3000/api/sessions/${topicSessions[0].id}`, {
+        const res = await fetch("http://localhost:3000/api/sessions/${topicSessions[0].id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -906,7 +906,7 @@ Rules:
     setStartError(""); setStarting(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:3000/api/sessions", {
+      const res = await fetch("http://localhost:3000/api/sessions", {
         method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ category, difficulty, useResume }),
       });
@@ -941,7 +941,7 @@ Rules:
     setTicketLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:3000/api/tickets", {
+      const res = await fetch("http://localhost:3000/api/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -975,7 +975,7 @@ Rules:
     setChatLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await fetch(`http://localhost:3000/api/ai/chat", {
+      const res = await fetch("http://localhost:3000/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ message: msg, context: "support" }),
@@ -2434,7 +2434,7 @@ Rules:
                                   onClick={async () => {
                                     try {
                                       const token = localStorage.getItem("token");
-                                      const res = await fetch(`http://localhost:3000/api/auth/delete-account", {
+                                      const res = await fetch("http://localhost:3000/api/auth/delete-account", {
                                         method: "DELETE",
                                         headers: { Authorization: `Bearer ${token}` },
                                       });

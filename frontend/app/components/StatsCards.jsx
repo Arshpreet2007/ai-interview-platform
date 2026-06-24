@@ -24,7 +24,7 @@ export default function StatsCards() {
       const params = new URLSearchParams();
       if (fromDate) params.set("from", fromDate);
       if (toDate) params.set("to", toDate);
-      const url = `http://localhost:3000/api/admin/stats${params.toString() ? `?${params}` : ""}`;
+      const url = "http://localhost:3000/api/admin/stats${params.toString() ? `?${params}` : ""}`;
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
