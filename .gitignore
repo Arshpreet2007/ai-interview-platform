@@ -18,3 +18,5 @@ dist/
 
 # Prisma
 prisma/migrations/dev/
+frontend/frontend
+frontend/my-chat

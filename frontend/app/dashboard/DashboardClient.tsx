@@ -574,7 +574,6 @@ const [profileSaving, setProfileSaving] = useState(false);
         });
         if (res.ok) {
           const data = await res.json();
-          console.log("🔍 Profile API response:", data); // ← ADD THIS
           const name = data.name || data.username || data.fullName || data.email?.split("@")[0] || "User";
           const email = data.email || data.emailAddress || "";
           setUserData({ name, email, createdAt: data.createdAt || data.created_at });
@@ -677,24 +676,20 @@ Rules:
 - Order levels logically: beginner -> intermediate -> advanced as the spine progresses.
 - Output raw JSON only, starting with { and ending with }.`;
 
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const token = localStorage.getItem("token");
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
+      const res = await fetch(`${apiUrl}/api/roadmaps/generate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          messages: [{ role: "user", content: prompt }],
-          temperature: 0.7,
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ prompt }),
       });
 
-      if (!res.ok) throw new Error(`Groq request failed (${res.status})`);
-      const groqData = await res.json();
-      const raw: string = groqData.choices[0].message.content ?? "";
-
-      const jsonStart = raw.indexOf("{");
-      const jsonEnd = raw.lastIndexOf("}");
-      if (jsonStart === -1 || jsonEnd === -1) throw new Error("Model did not return JSON. Try again.");
-      const parsed: RoadmapData = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
+      if (!res.ok) throw new Error(`Roadmap request failed (${res.status})`);
+      const parsed: RoadmapData = await res.json();
 
       if (!parsed.nodes || !Array.isArray(parsed.nodes) || parsed.nodes.length === 0) {
         throw new Error("Roadmap came back empty. Try rephrasing the topic.");
@@ -704,11 +699,13 @@ Rules:
       setRoadmapCompleted(new Set());
 
       try {
-        const token = localStorage.getItem("token");
-        const saveRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/roadmaps`, {
+        const saveRes = await fetch(`${apiUrl}/api/roadmaps`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ topic: parsed.topic, data: parsed, completed: [] }),
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ topic: parsed.topic || topic, data: parsed, completed: [] }),
         });
         if (saveRes.ok) {
           const saved = await saveRes.json();
@@ -723,7 +720,6 @@ Rules:
       setRoadmapLoading(false);
     }
   };
-
   const toggleRoadmapNodeComplete = (id: string) => {
     setRoadmapCompleted(prev => {
       const next = new Set(prev);

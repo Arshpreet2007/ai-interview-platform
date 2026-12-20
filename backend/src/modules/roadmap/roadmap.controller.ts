@@ -11,10 +11,20 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { RoadmapService } from './roadmap.service';
+import { AiService } from '../ai/ai.service';
 
 @Controller('roadmaps')
 export class RoadmapController {
-  constructor(private roadmapService: RoadmapService) {}
+  constructor(
+    private roadmapService: RoadmapService,
+    private aiService: AiService,
+  ) {}
+
+  @Post('generate')
+  @UseGuards(AuthGuard('jwt'))
+  generate(@Body() body: { prompt: string }) {
+    return this.aiService.generateJsonFromPrompt(body.prompt);
+  }
 
   @Post()
   @UseGuards(AuthGuard('jwt'))
