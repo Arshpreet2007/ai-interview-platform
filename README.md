@@ -71,7 +71,7 @@ All AI requests go through the backend, so API keys never reach the browser.
 | **Database** | PostgreSQL (Neon) with Prisma ORM |
 | **AI** | OpenAI API |
 | **Hosting** | Vercel (frontend), Render (backend) |
-## 📸 Screenshots
+## 📸 screenshots
 
 | Dashboard | Practice |
 |---|---|
